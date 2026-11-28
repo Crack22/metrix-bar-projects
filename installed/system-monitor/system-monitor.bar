@@ -1,4 +1,4 @@
-<bar protocol-version="0" min-app-version="0.3.0" version="2.1.2" id="system-monitor" title="System Monitor"
+<bar protocol-version="0" min-app-version="0.3.0" version="2.1.2+local.1" id="system-monitor" title="System Monitor"
      description="Watch CPU, memory, network, disk, processes and hardware from the menu bar, notch or a widget."
      category="system" icon="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22currentColor%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%202C17.5228%202%2022%206.47715%2022%2012C22%2017.5228%2017.5228%2022%2012%2022C6.47715%2022%202%2017.5228%202%2012C2%206.47715%206.47715%202%2012%202ZM12%204C7.58172%204%204%207.58172%204%2012C4%2016.4183%207.58172%2020%2012%2020C16.4183%2020%2020%2016.4183%2020%2012C20%207.58172%2016.4183%204%2012%204ZM15.8329%207.33748C16.0697%207.17128%2016.3916%207.19926%2016.5962%207.40381C16.8002%207.60784%2016.8267%207.92955%2016.6587%208.16418C14.479%2011.2095%2013.2796%2012.8417%2013.0607%2013.0607C12.4749%2013.6464%2011.5251%2013.6464%2010.9393%2013.0607C10.3536%2012.4749%2010.3536%2011.5251%2010.9393%2010.9393C11.3126%2010.5661%2012.9438%209.36549%2015.8329%207.33748ZM17.5%2011C18.0523%2011%2018.5%2011.4477%2018.5%2012C18.5%2012.5523%2018.0523%2013%2017.5%2013C16.9477%2013%2016.5%2012.5523%2016.5%2012C16.5%2011.4477%2016.9477%2011%2017.5%2011ZM6.5%2011C7.05228%2011%207.5%2011.4477%207.5%2012C7.5%2012.5523%207.05228%2013%206.5%2013C5.94772%2013%205.5%2012.5523%205.5%2012C5.5%2011.4477%205.94772%2011%206.5%2011ZM8.81802%207.40381C9.20854%207.79433%209.20854%208.4275%208.81802%208.81802C8.4275%209.20854%207.79433%209.20854%207.40381%208.81802C7.01328%208.4275%207.01328%207.79433%207.40381%207.40381C7.79433%207.01328%208.4275%207.01328%208.81802%207.40381ZM12%205.5C12.5523%205.5%2013%205.94772%2013%206.5C13%207.05228%2012.5523%207.5%2012%207.5C11.4477%207.5%2011%207.05228%2011%206.5C11%205.94772%2011.4477%205.5%2012%205.5Z%22%2F%3E%3C%2Fsvg%3E" license="AGPL-3.0-only" homepage="https://metrix.bar/"
      refresh="2s" widget="true" notch="true" material="glass">
@@ -158,6 +158,17 @@
       const u = T.units, d = Math.floor(n / 86400), hours = Math.floor(n % 86400 / 3600), m = Math.floor(n % 3600 / 60);
       return [d ? d + u.d : "", d || hours ? hours + u.h : "", m + u.m].filter(Boolean).join(u.gap);
     }
+    // A missing SMC fan key is an unavailable optional measurement, not a zero-RPM fan.
+    // Keep all other sensor, permission, timeout and core sampling failures visible.
+    const unavailableReadings = new Set();
+    const OPTIONAL_FAN_NOTICE = {
+      "en": "Fan speed unavailable: the system does not provide the SMC fan key.",
+      "zh-Hans": "风扇读数不可用：系统未提供 SMC 风扇键。",
+      "zh-Hant": "風扇讀數無法使用：系統未提供 SMC 風扇鍵。",
+      "ja": "ファン速度は取得できません（SMC ファンキー未提供）。",
+      "ko": "팬 속도를 읽을 수 없습니다(SMC 팬 키 미제공)."
+    };
+    const optionalFanNotice = OPTIONAL_FAN_NOTICE[language()] || OPTIONAL_FAN_NOTICE.en;
     const readingErrors = new Set(), runningActions = new Set();
     let sampleError = false;
     const state = {cpu: null, cpuBreakdown: null, memory: null, down: null, up: null, disk: null, uptime: null, battery: null,
@@ -295,11 +306,17 @@
       check(); await flushReveal(); check();
       const available = await supported(name);
       check();
-      if (!available) { readingErrors.delete(name); return null; }
+      if (!available) { readingErrors.delete(name); unavailableReadings.delete(name); return null; }
       let value;
       try { value = await $metrix.system(name, args || {}); }
-      catch { check(); readingErrors.add(name); return null; }
-      check(); readingErrors.delete(name);
+      catch (error) {
+        check();
+        if (name === "metrics.sensors.fans" && String(error?.message || error).trim() === "SMC key unavailable") {
+          readingErrors.delete(name); unavailableReadings.add(name); return null;
+        }
+        unavailableReadings.delete(name); readingErrors.add(name); return null;
+      }
+      check(); readingErrors.delete(name); unavailableReadings.delete(name);
       return value;
     }
     function remember(name, value) {
@@ -541,7 +558,7 @@
     function panelProjection() {
       const visible = [state.cpu, state.memory, state.down, state.up, state.disk, state.uptime, state.battery,
         state.devices, state.hardware.gpu, histories.cpu, histories.memory, histories.network,
-        capabilities, state.errors, [...readingErrors].sort(), action.error, networkChoice, volumeChoice, state.interfaces, state.partitions];
+        capabilities, state.errors, [...readingErrors].sort(), [...unavailableReadings].sort(), action.error, networkChoice, volumeChoice, state.interfaces, state.partitions];
       if (panelVisible()) {
         const rows = visibleProcesses(ui.sort, PROCESS_ROWS).map(p => [p.pid, p.createTime, p.name, processValue(p, ui.sort)]);
         const selected = processByIdentity(ui.selected);
@@ -906,6 +923,7 @@
       if (fans.length || temperatures.length || thermal) cards.push(card("sensors", header(T.sensors, thermal ? text(thermal, {fontSize: 11.5, textColor: C.muted}) : null),
         fans.filter(fan => valid(fan.rpm)).map(fan => row(fan.name || T.fan, Math.round(fan.rpm) + " RPM")),
         temperatures.length ? h("Collapsible", {label: fill(T.temperatures, {n: temperatures.length})}, h("Column", {gap: 5, paddingTop: 5}, temperatures.slice(0, 24).map(s => row(s.sensorKey || T.sensor, temperature(s.temperature))))) : null));
+      if (unavailableReadings.has("metrics.sensors.fans")) cards.push(text(optionalFanNotice, {fontSize: 11.5, textColor: C.muted, paddingX: 3}));
       return cards.length ? cards : [text(T.noHardware, {fontSize: 11.5, textColor: C.muted, paddingX: 3})];
     }
 

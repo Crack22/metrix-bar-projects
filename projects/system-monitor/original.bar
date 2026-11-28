@@ -1,0 +1,1090 @@
+<bar protocol-version="0" min-app-version="0.3.0" version="2.1.2" id="system-monitor" title="System Monitor"
+     description="Watch CPU, memory, network, disk, processes and hardware from the menu bar, notch or a widget."
+     category="system" icon="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22currentColor%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%202C17.5228%202%2022%206.47715%2022%2012C22%2017.5228%2017.5228%2022%2012%2022C6.47715%2022%202%2017.5228%202%2012C2%206.47715%206.47715%202%2012%202ZM12%204C7.58172%204%204%207.58172%204%2012C4%2016.4183%207.58172%2020%2012%2020C16.4183%2020%2020%2016.4183%2020%2012C20%207.58172%2016.4183%204%2012%204ZM15.8329%207.33748C16.0697%207.17128%2016.3916%207.19926%2016.5962%207.40381C16.8002%207.60784%2016.8267%207.92955%2016.6587%208.16418C14.479%2011.2095%2013.2796%2012.8417%2013.0607%2013.0607C12.4749%2013.6464%2011.5251%2013.6464%2010.9393%2013.0607C10.3536%2012.4749%2010.3536%2011.5251%2010.9393%2010.9393C11.3126%2010.5661%2012.9438%209.36549%2015.8329%207.33748ZM17.5%2011C18.0523%2011%2018.5%2011.4477%2018.5%2012C18.5%2012.5523%2018.0523%2013%2017.5%2013C16.9477%2013%2016.5%2012.5523%2016.5%2012C16.5%2011.4477%2016.9477%2011%2017.5%2011ZM6.5%2011C7.05228%2011%207.5%2011.4477%207.5%2012C7.5%2012.5523%207.05228%2013%206.5%2013C5.94772%2013%205.5%2012.5523%205.5%2012C5.5%2011.4477%205.94772%2011%206.5%2011ZM8.81802%207.40381C9.20854%207.79433%209.20854%208.4275%208.81802%208.81802C8.4275%209.20854%207.79433%209.20854%207.40381%208.81802C7.01328%208.4275%207.01328%207.79433%207.40381%207.40381C7.79433%207.01328%208.4275%207.01328%208.81802%207.40381ZM12%205.5C12.5523%205.5%2013%205.94772%2013%206.5C13%207.05228%2012.5523%207.5%2012%207.5C11.4477%207.5%2011%207.05228%2011%206.5C11%205.94772%2011.4477%205.5%2012%205.5Z%22%2F%3E%3C%2Fsvg%3E" license="AGPL-3.0-only" homepage="https://metrix.bar/"
+     refresh="2s" widget="true" notch="true" material="glass">
+  <locale lang="zh-Hans" title="系统监控" description="在菜单栏、刘海屏或桌面小组件中实时监控 CPU、内存、网络、磁盘、进程与硬件状态。" />
+  <locale lang="zh-Hant" title="系統監控" description="在選單列、瀏海螢幕或小工具中即時監控 CPU、記憶體、網路、磁碟、程序與硬體狀態。" />
+  <locale lang="ja" title="システムモニタ" description="メニューバー、ノッチ、ウィジェットから CPU、メモリ、ネットワーク、ディスク、プロセス、ハードウェアを監視します。" />
+  <locale lang="ko" title="시스템 모니터" description="메뉴 막대, 노치 또는 위젯에서 CPU, 메모리, 네트워크, 디스크, 프로세스 및 하드웨어를 모니터링합니다." />
+  <!--
+  UI and interaction reference: Omactivity
+  https://github.com/OrchardLinux/omactivity
+  Upstream license: MIT
+  https://github.com/OrchardLinux/omactivity/blob/3ffeac29deacd1f5fc9c813cf3efa9b4c6acc097/LICENSE
+
+  Menu card design reference: eul
+  https://github.com/gao-sun/eul
+  Upstream license: MIT
+  https://github.com/gao-sun/eul/blob/b5c3bd0a5be2679ca7e22da676be5ac73e300f4a/LICENSE
+
+  Reactive runtime: alien-signals 3.2.1
+  https://github.com/stackblitz/alien-signals
+  Upstream license: MIT
+  https://cdn.jsdelivr.net/npm/alien-signals@3.2.1/LICENSE
+
+  MIT License
+
+  Copyright (c) 2026 OrchardLinux contributors
+  Copyright (c) 2020 gao-sun
+  Copyright (c) 2024-present Johnson Chu
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+  -->
+  <permissions><network origin="https://esm.sh"/><process-control/><storage-control/></permissions>
+  <inputs>
+    <input name="metric" type="select" label="Menu bar metric" default="cpu">
+      <locale lang="zh-Hans" label="菜单栏指标" />
+      <locale lang="zh-Hant" label="選單列指標" />
+      <locale lang="ja" label="メニューバーの指標" />
+      <locale lang="ko" label="메뉴 막대 지표" />
+      <option value="cpu" label="CPU"/>
+      <option value="memory" label="Memory">
+        <locale lang="zh-Hans" label="内存" /><locale lang="zh-Hant" label="記憶體" /><locale lang="ja" label="メモリ" /><locale lang="ko" label="메모리" />
+      </option>
+      <option value="network" label="Network">
+        <locale lang="zh-Hans" label="网络" /><locale lang="zh-Hant" label="網路" /><locale lang="ja" label="ネットワーク" /><locale lang="ko" label="네트워크" />
+      </option>
+      <option value="disk" label="Disk">
+        <locale lang="zh-Hans" label="磁盘" /><locale lang="zh-Hant" label="磁碟" /><locale lang="ja" label="ディスク" /><locale lang="ko" label="디스크" />
+      </option>
+    </input>
+    <input name="display" type="select" label="Menu bar display" default="rich">
+      <locale lang="zh-Hans" label="菜单栏显示" />
+      <locale lang="zh-Hant" label="選單列顯示" />
+      <locale lang="ja" label="メニューバーの表示" />
+      <locale lang="ko" label="메뉴 막대 표시" />
+      <option value="compact" label="Compact">
+        <locale lang="zh-Hans" label="紧凑" /><locale lang="zh-Hant" label="精簡" /><locale lang="ja" label="コンパクト" /><locale lang="ko" label="간단히" />
+      </option>
+      <option value="rich" label="Chart">
+        <locale lang="zh-Hans" label="图表" /><locale lang="zh-Hant" label="圖表" /><locale lang="ja" label="グラフ" /><locale lang="ko" label="차트" />
+      </option>
+      <option value="cat" label="Running Cat (macOS)">
+        <locale lang="zh-Hans" label="跑猫（macOS）" /><locale lang="zh-Hant" label="跑貓（macOS）" /><locale lang="ja" label="走る猫（macOS）" /><locale lang="ko" label="달리는 고양이(macOS)" />
+      </option>
+    </input>
+    <input name="theme" type="select" label="Panel theme" default="system">
+      <locale lang="zh-Hans" label="面板主题" />
+      <locale lang="zh-Hant" label="面板主題" />
+      <locale lang="ja" label="パネルのテーマ" />
+      <locale lang="ko" label="패널 테마" />
+      <option value="system" label="Follow App">
+        <locale lang="zh-Hans" label="跟随 App" /><locale lang="zh-Hant" label="跟隨 App" /><locale lang="ja" label="App に合わせる" /><locale lang="ko" label="앱 설정 따르기" />
+      </option>
+      <option value="tokyo-night" label="Tokyo Night"/><option value="catppuccin" label="Catppuccin"/>
+      <option value="nord" label="Nord"/><option value="gruvbox" label="Gruvbox"/>
+      <option value="rose-pine" label="Rosé Pine"/><option value="kanagawa" label="Kanagawa"/>
+      <option value="catppuccin-latte" label="Catppuccin Latte (Light)">
+        <locale lang="zh-Hans" label="Catppuccin Latte（浅色）" /><locale lang="zh-Hant" label="Catppuccin Latte（淺色）" /><locale lang="ja" label="Catppuccin Latte（ライト）" /><locale lang="ko" label="Catppuccin Latte(라이트)" />
+      </option>
+      <option value="flexoki-light" label="Flexoki Light"/>
+    </input>
+    <input name="interface" type="string" label="Network interface" help="Leave empty to select an active interface in the panel." default="">
+      <locale lang="zh-Hans" label="网络接口" help="留空则在面板中选择活跃的接口。" />
+      <locale lang="zh-Hant" label="網路介面" help="留空則在面板中選擇使用中的介面。" />
+      <locale lang="ja" label="ネットワークインターフェイス" help="空欄にすると、パネルで使用中のインターフェイスを選択します。" />
+      <locale lang="ko" label="네트워크 인터페이스" help="비워 두면 패널에서 활성 인터페이스를 선택합니다." />
+    </input>
+    <input name="volume" type="string" label="Volume path" help="Leave empty to select the system volume in the panel." default="">
+      <locale lang="zh-Hans" label="卷路径" help="留空则在面板中选择系统卷。" />
+      <locale lang="zh-Hant" label="卷宗路徑" help="留空則在面板中選擇系統卷宗。" />
+      <locale lang="ja" label="ボリュームのパス" help="空欄にすると、パネルでシステムボリュームを選択します。" />
+      <locale lang="ko" label="볼륨 경로" help="비워 두면 패널에서 시스템 볼륨을 선택합니다." />
+    </input>
+    <input name="actions" type="select" label="Device and process actions" default="readonly"
+           help="Let the panel activate, reveal and quit processes and eject removable drives.">
+      <locale lang="zh-Hans" label="设备和进程操作" help="允许在面板中激活、显示和退出进程，以及推出可移除磁盘。" />
+      <locale lang="zh-Hant" label="裝置和程序操作" help="允許在面板中啟用、顯示和結束程序，以及退出可移除磁碟。" />
+      <locale lang="ja" label="デバイスとプロセスの操作" help="パネルからプロセスのアクティブ化・表示・終了、リムーバブルドライブの取り出しを行えるようにします。" />
+      <locale lang="ko" label="기기 및 프로세스 작업" help="패널에서 프로세스를 활성화, 표시, 종료하고 이동식 드라이브를 추출할 수 있게 합니다." />
+      <option value="readonly" label="Read only">
+        <locale lang="zh-Hans" label="只读" /><locale lang="zh-Hant" label="唯讀" /><locale lang="ja" label="読み取りのみ" /><locale lang="ko" label="읽기 전용" />
+      </option>
+      <option value="enabled" label="Enable actions">
+        <locale lang="zh-Hans" label="启用操作" /><locale lang="zh-Hant" label="啟用操作" /><locale lang="ja" label="操作を有効にする" /><locale lang="ko" label="작업 사용" />
+      </option>
+    </input>
+  </inputs>
+  <script apis="metrics battery dialog shell process-control storage-control"><![CDATA[
+    import {signal, computed, effect, effectScope, startBatch, endBatch} from "https://esm.sh/alien-signals@3.2.1";
+    const h = (type, props, ...children) => ({type, props: props || {}, children: children.flat().filter(x => x != null && x !== false)});
+    const STRINGS = {
+      "en": {"title": "System Monitor", "overview": "Overview", "processes": "Processes", "hardware": "Hardware", "cpu": "CPU", "memory": "Memory", "network": "Network", "disk": "Disk", "gpu": "GPU", "battery": "Battery", "devices": "Devices", "sensors": "Sensors", "temperatures": "Temperatures ({n})", "system": "System", "user": "User", "nice": "Nice", "temp": "Temperature", "used": "Used", "free": "Free", "total": "Total", "cached": "Cached files", "app": "App", "wired": "Wired", "compressed": "Compressed", "download": "Download", "upload": "Upload", "read": "Read", "write": "Write", "interface": "Network interface", "volume": "Storage volume", "systemVolume": "System", "process": "Processes", "processPID": "Process {pid}", "processCount": "{n} processes", "pid": "PID", "status": "Status", "threads": "Threads", "started": "Started", "health": "Health", "fullCapacity": "Full charge", "designCapacity": "Design capacity", "powerSource": "Power source", "adapter": "Power adapter", "charging": "Charging", "yes": "Yes", "no": "No", "cycles": "Cycle count", "condition": "Condition", "voltage": "Voltage", "power": "Power", "coreClock": "Core clock", "memoryClock": "Memory clock", "gpuMemory": "Memory", "otherDevices": "Other devices ({n})", "device": "Device", "fan": "Fan", "sensor": "Sensor", "uptime": "Uptime {time}", "thermal": {"nominal": "Thermal: normal", "fair": "Thermal: elevated", "serious": "Thermal: high", "critical": "Thermal: critical"}, "unavailable": "Some readings are unavailable.", "partial": "Some processes could not be sampled.", "waiting": "Waiting for process samples…", "noProcesses": "No process data available.", "noHardware": "No hardware sensors are available.", "activate": "Activate {name}", "reveal": "Reveal {name}", "quit": "Quit {name}", "close": "Close", "eject": "Eject {name}", "ejectTitle": "Eject {name}?", "ejectMessage": "{target}\n\nEjecting this device also ejects its other volumes. Close open files first.", "ejectButton": "Eject", "cancel": "Cancel", "quitTitle": "Quit {name}?", "quitMessage": "{name} (PID {pid})\n\nUnsaved work may be lost.", "quitButton": "Quit", "forceQuit": "Force quit", "revealTitle": "Select the program to reveal", "allow": "Allow", "revealMessage": "Select this program to allow showing its location.", "actionFailed": "Couldn’t complete that action. Try again.", "revealFailed": "Couldn’t show the program’s location. Try again.", "sortBy": "Sort by {name}", "userSystem": "User {user} · System {system}", "freeOf": "{free} free", "peak": "Peak {value}", "storage": "Storage", "storageFree": "{free} free of {total}", "batteryCharging": "Battery · Charging", "units": {"d": "d", "h": "h", "m": "m", "gap": " "}},
+      "zh-Hans": {"title": "系统监控", "overview": "概览", "processes": "进程", "hardware": "硬件", "cpu": "CPU", "memory": "内存", "network": "网络", "disk": "磁盘", "gpu": "GPU", "battery": "电池", "devices": "设备", "sensors": "传感器", "temperatures": "温度（{n}）", "system": "系统", "user": "用户", "nice": "低优先级", "temp": "温度", "used": "已用", "free": "可用", "total": "总计", "cached": "缓存文件", "app": "App", "wired": "联动", "compressed": "已压缩", "download": "下载", "upload": "上传", "read": "读取", "write": "写入", "interface": "网络接口", "volume": "存储卷", "systemVolume": "系统", "process": "进程", "processPID": "进程 {pid}", "processCount": "{n} 个进程", "pid": "PID", "status": "状态", "threads": "线程", "started": "启动时间", "health": "健康度", "fullCapacity": "满电容量", "designCapacity": "设计容量", "powerSource": "电源", "adapter": "电源适配器", "charging": "充电中", "yes": "是", "no": "否", "cycles": "循环次数", "condition": "状况", "voltage": "电压", "power": "功率", "coreClock": "核心频率", "memoryClock": "显存频率", "gpuMemory": "显存", "otherDevices": "其他设备（{n}）", "device": "设备", "fan": "风扇", "sensor": "传感器", "uptime": "已运行 {time}", "thermal": {"nominal": "温度正常", "fair": "温度偏高", "serious": "温度过高", "critical": "温度危急"}, "unavailable": "部分数据不可用。", "partial": "部分进程无法采样。", "waiting": "正在等待进程采样…", "noProcesses": "没有可用的进程数据。", "noHardware": "没有可用的硬件传感器。", "activate": "激活 {name}", "reveal": "显示 {name} 的位置", "quit": "退出 {name}", "close": "关闭", "eject": "推出 {name}", "ejectTitle": "推出 {name}？", "ejectMessage": "{target}\n\n推出此设备也会推出它的其他卷。请先关闭打开的文件。", "ejectButton": "推出", "cancel": "取消", "quitTitle": "退出 {name}？", "quitMessage": "{name}（PID {pid}）\n\n未保存的内容可能会丢失。", "quitButton": "退出", "forceQuit": "强制退出", "revealTitle": "选择要显示的程序", "allow": "允许", "revealMessage": "选择此程序以允许显示它的位置。", "actionFailed": "无法完成此操作，请重试。", "revealFailed": "无法显示程序位置，请重试。", "sortBy": "按{name}排序", "userSystem": "用户 {user} · 系统 {system}", "freeOf": "可用 {free}", "peak": "峰值 {value}", "storage": "存储", "storageFree": "可用 {free}，共 {total}", "batteryCharging": "电池 · 充电中", "units": {"d": "天", "h": "小时", "m": "分", "gap": ""}},
+      "zh-Hant": {"title": "系統監控", "overview": "概覽", "processes": "程序", "hardware": "硬體", "cpu": "CPU", "memory": "記憶體", "network": "網路", "disk": "磁碟", "gpu": "GPU", "battery": "電池", "devices": "裝置", "sensors": "感測器", "temperatures": "溫度（{n}）", "system": "系統", "user": "使用者", "nice": "低優先順序", "temp": "溫度", "used": "已使用", "free": "可用", "total": "總計", "cached": "快取檔案", "app": "App", "wired": "聯集", "compressed": "已壓縮", "download": "下載", "upload": "上傳", "read": "讀取", "write": "寫入", "interface": "網路介面", "volume": "儲存卷宗", "systemVolume": "系統", "process": "程序", "processPID": "程序 {pid}", "processCount": "{n} 個程序", "pid": "PID", "status": "狀態", "threads": "執行緒", "started": "啟動時間", "health": "健康度", "fullCapacity": "充滿容量", "designCapacity": "設計容量", "powerSource": "電源", "adapter": "電源轉換器", "charging": "充電中", "yes": "是", "no": "否", "cycles": "循環次數", "condition": "狀況", "voltage": "電壓", "power": "功率", "coreClock": "核心時脈", "memoryClock": "顯示記憶體時脈", "gpuMemory": "顯示記憶體", "otherDevices": "其他裝置（{n}）", "device": "裝置", "fan": "風扇", "sensor": "感測器", "uptime": "已執行 {time}", "thermal": {"nominal": "溫度正常", "fair": "溫度偏高", "serious": "溫度過高", "critical": "溫度危急"}, "unavailable": "部分資料無法使用。", "partial": "部分程序無法取樣。", "waiting": "正在等待程序取樣…", "noProcesses": "沒有可用的程序資料。", "noHardware": "沒有可用的硬體感測器。", "activate": "啟用 {name}", "reveal": "顯示 {name} 的位置", "quit": "結束 {name}", "close": "關閉", "eject": "退出 {name}", "ejectTitle": "退出 {name}？", "ejectMessage": "{target}\n\n退出此裝置也會退出它的其他卷宗。請先關閉開啟的檔案。", "ejectButton": "退出", "cancel": "取消", "quitTitle": "結束 {name}？", "quitMessage": "{name}（PID {pid}）\n\n未儲存的內容可能會遺失。", "quitButton": "結束", "forceQuit": "強制結束", "revealTitle": "選擇要顯示的程式", "allow": "允許", "revealMessage": "選擇此程式以允許顯示它的位置。", "actionFailed": "無法完成此操作，請重試。", "revealFailed": "無法顯示程式位置，請重試。", "sortBy": "依{name}排序", "userSystem": "使用者 {user} · 系統 {system}", "freeOf": "可用 {free}", "peak": "峰值 {value}", "storage": "儲存空間", "storageFree": "可用 {free}，共 {total}", "batteryCharging": "電池 · 充電中", "units": {"d": "天", "h": "小時", "m": "分", "gap": ""}},
+      "ja": {"title": "システムモニタ", "overview": "概要", "processes": "プロセス", "hardware": "ハードウェア", "cpu": "CPU", "memory": "メモリ", "network": "ネットワーク", "disk": "ディスク", "gpu": "GPU", "battery": "バッテリー", "devices": "デバイス", "sensors": "センサー", "temperatures": "温度（{n}）", "system": "システム", "user": "ユーザ", "nice": "低優先度", "temp": "温度", "used": "使用済み", "free": "空き", "total": "合計", "cached": "キャッシュされたファイル", "app": "App", "wired": "確保中", "compressed": "圧縮", "download": "ダウンロード", "upload": "アップロード", "read": "読み込み", "write": "書き込み", "interface": "ネットワークインターフェイス", "volume": "ボリューム", "systemVolume": "システム", "process": "プロセス", "processPID": "プロセス {pid}", "processCount": "{n} 個のプロセス", "pid": "PID", "status": "状態", "threads": "スレッド", "started": "開始", "health": "状態", "fullCapacity": "フル充電容量", "designCapacity": "設計容量", "powerSource": "電源", "adapter": "電源アダプタ", "charging": "充電中", "yes": "はい", "no": "いいえ", "cycles": "充放電回数", "condition": "コンディション", "voltage": "電圧", "power": "電力", "coreClock": "コアクロック", "memoryClock": "メモリクロック", "gpuMemory": "メモリ", "otherDevices": "その他のデバイス（{n}）", "device": "デバイス", "fan": "ファン", "sensor": "センサー", "uptime": "稼働 {time}", "thermal": {"nominal": "温度: 正常", "fair": "温度: やや高い", "serious": "温度: 高い", "critical": "温度: 危険"}, "unavailable": "一部のデータを取得できません。", "partial": "一部のプロセスを取得できませんでした。", "waiting": "プロセスを取得しています…", "noProcesses": "プロセスのデータがありません。", "noHardware": "利用できるハードウェアセンサーがありません。", "activate": "{name} をアクティブにする", "reveal": "{name} の場所を表示", "quit": "{name} を終了", "close": "閉じる", "eject": "{name} を取り出す", "ejectTitle": "{name} を取り出しますか？", "ejectMessage": "{target}\n\nこのデバイスを取り出すと、ほかのボリュームも取り出されます。開いているファイルを先に閉じてください。", "ejectButton": "取り出す", "cancel": "キャンセル", "quitTitle": "{name} を終了しますか？", "quitMessage": "{name}（PID {pid}）\n\n保存していない作業は失われる可能性があります。", "quitButton": "終了", "forceQuit": "強制終了", "revealTitle": "表示するプログラムを選択", "allow": "許可", "revealMessage": "このプログラムを選択すると、場所を表示できるようになります。", "actionFailed": "操作を完了できませんでした。もう一度お試しください。", "revealFailed": "プログラムの場所を表示できませんでした。もう一度お試しください。", "sortBy": "{name}で並べ替え", "userSystem": "ユーザ {user} · システム {system}", "freeOf": "空き {free}", "peak": "ピーク {value}", "storage": "ストレージ", "storageFree": "{total} 中 {free} 空き", "batteryCharging": "バッテリー · 充電中", "units": {"d": "日", "h": "時間", "m": "分", "gap": ""}},
+      "ko": {"title": "시스템 모니터", "overview": "개요", "processes": "프로세스", "hardware": "하드웨어", "cpu": "CPU", "memory": "메모리", "network": "네트워크", "disk": "디스크", "gpu": "GPU", "battery": "배터리", "devices": "기기", "sensors": "센서", "temperatures": "온도({n})", "system": "시스템", "user": "사용자", "nice": "낮은 우선순위", "temp": "온도", "used": "사용됨", "free": "사용 가능", "total": "전체", "cached": "캐시된 파일", "app": "앱", "wired": "와이어드", "compressed": "압축됨", "download": "다운로드", "upload": "업로드", "read": "읽기", "write": "쓰기", "interface": "네트워크 인터페이스", "volume": "저장 볼륨", "systemVolume": "시스템", "process": "프로세스", "processPID": "프로세스 {pid}", "processCount": "프로세스 {n}개", "pid": "PID", "status": "상태", "threads": "스레드", "started": "시작", "health": "성능 상태", "fullCapacity": "완전 충전 용량", "designCapacity": "설계 용량", "powerSource": "전원", "adapter": "전원 어댑터", "charging": "충전 중", "yes": "예", "no": "아니요", "cycles": "사이클 수", "condition": "상태", "voltage": "전압", "power": "전력", "coreClock": "코어 클럭", "memoryClock": "메모리 클럭", "gpuMemory": "메모리", "otherDevices": "기타 기기({n})", "device": "기기", "fan": "팬", "sensor": "센서", "uptime": "가동 {time}", "thermal": {"nominal": "온도 정상", "fair": "온도 약간 높음", "serious": "온도 높음", "critical": "온도 위험"}, "unavailable": "일부 데이터를 사용할 수 없습니다.", "partial": "일부 프로세스를 샘플링할 수 없습니다.", "waiting": "프로세스 샘플을 기다리는 중…", "noProcesses": "사용 가능한 프로세스 데이터가 없습니다.", "noHardware": "사용 가능한 하드웨어 센서가 없습니다.", "activate": "{name} 활성화", "reveal": "{name} 위치 보기", "quit": "{name} 종료", "close": "닫기", "eject": "{name} 추출", "ejectTitle": "{name}을(를) 추출하시겠습니까?", "ejectMessage": "{target}\n\n이 기기를 추출하면 다른 볼륨도 함께 추출됩니다. 열려 있는 파일을 먼저 닫으세요.", "ejectButton": "추출", "cancel": "취소", "quitTitle": "{name}을(를) 종료하시겠습니까?", "quitMessage": "{name}(PID {pid})\n\n저장하지 않은 작업이 손실될 수 있습니다.", "quitButton": "종료", "forceQuit": "강제 종료", "revealTitle": "위치를 표시할 프로그램 선택", "allow": "허용", "revealMessage": "이 프로그램을 선택하면 위치를 표시할 수 있습니다.", "actionFailed": "작업을 완료할 수 없습니다. 다시 시도하세요.", "revealFailed": "프로그램 위치를 표시할 수 없습니다. 다시 시도하세요.", "sortBy": "{name} 기준 정렬", "userSystem": "사용자 {user} · 시스템 {system}", "freeOf": "{free} 사용 가능", "peak": "최고 {value}", "storage": "저장 공간", "storageFree": "{total} 중 {free} 사용 가능", "batteryCharging": "배터리 · 충전 중", "units": {"d": "일", "h": "시간", "m": "분", "gap": " "}},
+    };
+    function language() {
+      for (const tag of navigator.languages || []) {
+        const lower = tag.toLowerCase();
+        if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+        if (lower.startsWith("zh")) return "zh-Hans";
+        for (const code of ["ja", "ko", "en"]) if (lower.startsWith(code)) return code;
+      }
+      return "en";
+    }
+    const T = STRINGS[language()];
+    const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+    const finite = n => typeof n === "number" && Number.isFinite(n);
+    const valid = n => finite(n) && n >= 0;
+    const pct = n => valid(n) ? Math.round(n) + "%" : "—";
+    function bytes(n) {
+      if (!valid(n)) return "—";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return (i && n < 10 ? n.toFixed(1) : Math.round(n)) + " " + units[i];
+    }
+    const speed = n => valid(n) ? bytes(n) + "/s" : "—";
+    function duration(n) {
+      if (!valid(n)) return "—";
+      const u = T.units, d = Math.floor(n / 86400), hours = Math.floor(n % 86400 / 3600), m = Math.floor(n % 3600 / 60);
+      return [d ? d + u.d : "", d || hours ? hours + u.h : "", m + u.m].filter(Boolean).join(u.gap);
+    }
+    const readingErrors = new Set(), runningActions = new Set();
+    let sampleError = false;
+    const state = {cpu: null, cpuBreakdown: null, memory: null, down: null, up: null, disk: null, uptime: null, battery: null,
+      devices: [], interfaces: [], partitions: [], hardware: {}, details: {}, processCount: null, processes: [], processNetwork: [], processNetworkByIdentity: new Map(), topProcesses: {cpu: [], memory: [], network: []},
+      get errors() { return sampleError || readingErrors.size > 0; }};
+    const histories = {cpu: [], memory: [], network: [], down: [], up: [], gpu: [], disk: [], energy: []};
+    const due = {}, capabilities = {}, action = {error: null, seq: 0};
+    const ui = {selected: null, inspect: false, info: null, stats: null, view: "overview", metric: "cpu", sort: "cpu", orders: {}};
+    const identity = p => p.pid + ":" + p.createTime;
+    const processName = p => p.name || fill(T.processPID, {pid: p.pid});
+    const actionsEnabled = (env = currentEnv) => (env.inputs || {}).actions === "enabled";
+    const validTemperatures = () => (Array.isArray(state.hardware.temperatures) ? state.hardware.temperatures : []).filter(s => finite(s.temperature));
+    const panelEnv = (env = currentEnv) => [env.inputs || {}, env.viewport || null, networkChoice, volumeChoice, ui.view, ui.metric, ui.sort];
+    let sampling = false, requested = false, generation = 0, batch = 0, pendingReveal = null, revealing = null;
+    const stale = {};
+    function check() { if (batch !== generation) throw stale; }
+    let cpuBase = null, netBase = null, processBase = null, processNetBase = null, diskBase = null;
+    let networkChoice = null, volumeChoice = null, lastInputs = null, expanded = false, lastClock = null, currentEnv = {inputs: {}};
+    const PERIOD = {cpu: 2000, network: 2000, memory: 5000, inventory: 30000, disk: 30000, power: 30000, hardware: 30000, gpu: 30000, details: 5000, selected: 5000, volumes: 45000, diskIO: 2000};
+    const MAX_GAP = 120000, PROCESS_ROWS = 12;
+    const queryDemand = {
+      "metrics.cpu.times": "cpu", "metrics.memory.virtual": "memory", "metrics.net.io": "network",
+      "metrics.net.interfaces": "networkInventory", "metrics.disk.partitions": "storageInventory",
+      "metrics.disk.usage": "disk", "metrics.host.uptime": "disk", "metrics.disk.io": "diskIO",
+      "power.devices": "devices", "metrics.gpu.snapshot": "gpu", "metrics.disk.volumes": "volumes",
+      "metrics.process.snapshot": "details", "metrics.process.network": "details",
+      "metrics.process.info": "selected", "metrics.process.stats": "selected",
+      "metrics.memory.details": "hardware", "metrics.thermal.state": "hardware", "metrics.sensors.fans": "hardware",
+      "metrics.sensors.temperatures": "hardware", "power.batteryInfo": "hardware"
+    };
+    let sampleWork = false, panelCache = null, panelKey = null, hasExpanded = false;
+    const families = ["small", "medium", "large"];
+    let outputs = null, demand = {}, stopOutputs = null, subscriptions = "", outputChanged = false;
+    // Native replies stay mutable until a synchronous publication boundary.
+    const fields = {}, historySignals = {}, points = {};
+    const published = new Proxy({}, {get: (_, key) => (fields[key] || (fields[key] = signal(snapshot(state[key]))))()});
+    const metricInput = signal("cpu"), trayMode = signal("compact"), trayContentIcons = signal(false);
+    const notchMode = signal(null), networkLabel = signal(null), gpuData = signal(null), panelEnvironment = signal(null), panelData = signal(null);
+    const memoryPercent = computed(() => published.memory?.percent);
+    const gpuPercent = computed(() => gpuData()?.devices?.find(device => valid(device.utilizationPercent))?.utilizationPercent);
+    function snapshot(value) {
+      if (Array.isArray(value)) return value.map(snapshot);
+      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "timestamp").map(([key, item]) => [key, snapshot(item)]));
+      return value;
+    }
+    function same(a, b) {
+      if (Object.is(a, b)) return true;
+      if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+      const keys = Object.keys(a);
+      return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
+    }
+    function update(cell, value) { const next = snapshot(value); if (!same(cell(), next)) cell(next); }
+    function historySignal(name) { return historySignals[name] || (historySignals[name] = signal(histories[name].slice())); }
+    function widgetFamilies() { return !outputs || !outputs.widget.known ? families : families.filter(f => outputs.widget.families.includes(f)); }
+    function panelVisible() { return outputs ? outputs.panel : expanded; }
+    function trayDisplay() { return currentEnv.inputs?.display || "rich"; }
+    function trayMetric() { return currentEnv.inputs?.metric || "cpu"; }
+    function effectiveTrayMode() {
+      const display = trayDisplay();
+      if (display === "cat" && capabilities["render.tray.iconAnimation"]) return "cat";
+      if (display === "rich" && capabilities["render.tray.content"]) return "rich";
+      return "compact";
+    }
+    function requirements() {
+      const widgets = widgetFamilies(), panel = panelVisible(), legacy = !outputs;
+      const all = panel || legacy;
+      const summary = widgets.length > 0;
+      const extended = widgets.includes("large") || $metrix.platform === "windows" && widgets.includes("medium");
+      const tray = !outputs || outputs.tray, metric = effectiveTrayMode() === "cat" ? "cpu" : trayMetric();
+      const notch = !!outputs?.notch, island = outputs?.notch === "expanded";
+      return {cpu: all || summary || notch || tray && metric === "cpu", memory: all || summary || island || tray && metric === "memory",
+        network: all || summary || island || tray && metric === "network", networkInventory: all || summary || island || tray && metric === "network",
+        storageInventory: all || extended || island || tray && metric === "disk", disk: all || extended || island || tray && metric === "disk", diskIO: all, power: all || extended, devices: all || widgets.includes("large"), gpu: all || extended,
+        hardware: panel, volumes: panel, details: panel && needsProcesses(), selected: panel && ui.inspect && !!ui.selected};
+    }
+    function syncDemand(value) {
+      if (value !== undefined) outputs = value;
+      else if (typeof $metrix.outputs === "function") outputs = $metrix.outputs();
+      if (subscriptions !== outputSubscriptionKey()) { stopOutputs?.(); stopOutputs = null; subscriptions = ""; }
+      const next = requirements();
+      for (const key of Object.keys(next)) if (next[key] && !demand[key] && (!["hardware", "volumes"].includes(key) || due[key] == null)) due[key] = 0;
+      if (next.networkInventory && !demand.networkInventory || next.storageInventory && !demand.storageInventory) due.inventory = 0;
+      if (next.devices && !demand.devices) due.power = 0;
+      if (!next.cpu && demand.cpu) { cpuBase = null; state.cpu = state.cpuBreakdown = null; clearHistory("cpu"); }
+      if (!next.network && demand.network) resetNetwork();
+      if (!next.diskIO && demand.diskIO) { diskBase = null; state.diskRead = state.diskWrite = null; clearHistory("disk"); }
+      const changed = !same(demand, next);
+      demand = next;
+      for (const command of readingErrors) {
+        const group = queryDemand[command];
+        if (group && !next[group] || command === "metrics.process.network" && !wantsProcessNetwork()) readingErrors.delete(command);
+      }
+      if (changed) generation++;
+      return changed;
+    }
+    function outputSubscriptionKey() { return [!outputs || outputs.tray, panelVisible(), outputs?.notch || "", ...widgetFamilies()].join(":"); }
+    function subscribeOutputs() {
+      const key = outputSubscriptionKey();
+      if (subscriptions === key) return;
+      stopOutputs?.(); subscriptions = key;
+      let initial = true;
+      stopOutputs = effectScope(() => effect(() => {
+        if (!outputs || outputs.tray) trayOutput();
+        if (panelVisible()) panelOutput();
+        if (outputs?.notch) notchOutput();
+        for (const family of widgetFamilies()) widgetOutputs[family]();
+        if (!initial) outputChanged = true;
+        initial = false;
+      }));
+    }
+    function publish(forcePanel = false) {
+      startBatch();
+      try {
+        for (const [key, cell] of Object.entries(fields)) update(cell, state[key]);
+        for (const [name, cell] of Object.entries(historySignals)) update(cell, histories[name]);
+        networkLabel(networkChoice); update(gpuData, state.hardware.gpu); notchMode(outputs?.notch || null);
+        metricInput(trayMetric()); trayMode(effectiveTrayMode());
+        trayContentIcons(!!capabilities["render.tray.content.icon"]);
+        const environment = panelEnv();
+        const changedEnvironment = !same(panelEnvironment(), environment);
+        update(panelEnvironment, environment);
+        if (forcePanel || changedEnvironment || panelVisible() || !outputs && !hasExpanded) update(panelData, panelProjection());
+      } finally { endBatch(); }
+      if (outputChanged) { outputChanged = false; $metrix.invalidate(); }
+    }
+
+    async function supported(name) {
+      const available = await $metrix.caniuse(name);
+      check();
+      if (capabilities[name] !== available) sampleWork = true;
+      capabilities[name] = available;
+      return available;
+    }
+    async function read(name, args) {
+      check(); await flushReveal(); check();
+      const available = await supported(name);
+      check();
+      if (!available) { readingErrors.delete(name); return null; }
+      let value;
+      try { value = await $metrix.system(name, args || {}); }
+      catch { check(); readingErrors.add(name); return null; }
+      check(); readingErrors.delete(name);
+      return value;
+    }
+    function remember(name, value) {
+      if (!valid(value)) return;
+      histories[name].push(value);
+      if (histories[name].length > 120) histories[name].shift();
+    }
+    function chartPoints(name) {
+      return (points[name] || (points[name] = computed(() => historySignal(name)().map((y, x) => ({x, y})))))();
+    }
+    // The network total and its two directions are sampled together.
+    function clearHistory(name) { for (const key of name === "network" ? ["network", "down", "up"] : [name]) histories[key].length = 0; }
+    function resetNetwork() { netBase = null; state.down = state.up = null; clearHistory("network"); }
+    function clearSelection() { ui.selected = null; ui.info = ui.stats = null; ui.inspect = false; }
+    function resetHiddenPanel() { generation++; pendingReveal = null; clearSelection(); action.error = null; processBase = processNetBase = null; }
+    function resetRates() {
+      cpuBase = netBase = processBase = processNetBase = diskBase = null;
+      state.cpu = state.cpuBreakdown = state.down = state.up = state.diskRead = state.diskWrite = null;
+      state.processes = []; state.processNetwork = []; state.processNetworkByIdentity.clear(); state.topProcesses = {cpu: [], memory: [], network: []}; ui.orders = {};
+      for (const name of Object.keys(histories)) clearHistory(name);
+    }
+    function elapsed(base, now) { return base && now > base.time && now - base.time <= MAX_GAP ? (now - base.time) / 1000 : null; }
+    function syncInputs(env) {
+      const input = env.inputs || {}, next = [String(input.interface || ""), String(input.volume || "")];
+      if (!lastInputs || next[0] !== lastInputs[0]) { generation++; networkChoice = next[0] || null; resetNetwork(); due.inventory = due.network = 0; }
+      if (!lastInputs || next[1] !== lastInputs[1]) { generation++; volumeChoice = next[1] || null; state.disk = null; due.inventory = due.disk = 0; }
+      lastInputs = next;
+    }
+    async function inventory() {
+      const interfaces = demand.networkInventory ? await read("metrics.net.interfaces") : state.interfaces;
+      const partitions = demand.storageInventory ? await read("metrics.disk.partitions") : state.partitions;
+      state.interfaces = Array.isArray(interfaces) ? interfaces : [];
+      state.partitions = Array.isArray(partitions) ? partitions : [];
+      if (!lastInputs[0] && networkChoice && !state.interfaces.some(i => i.name === networkChoice)) {
+        networkChoice = null; resetNetwork(); due.network = 0;
+      }
+      if (!lastInputs[1] && volumeChoice && !state.partitions.some(p => p.mountpoint === volumeChoice)) {
+        volumeChoice = null; state.disk = null; due.disk = due.volumes = 0;
+      }
+      if (demand.networkInventory && !networkChoice) {
+        const counters = await read("metrics.net.io", {perInterface: true});
+        const traffic = new Map((Array.isArray(counters) ? counters : []).map(x => [x.name, (valid(x.bytesRecv) ? x.bytesRecv : 0) + (valid(x.bytesSent) ? x.bytesSent : 0)]));
+        const flags = x => (x.flags || []).map(v => String(v).toLowerCase());
+        const candidates = state.interfaces.filter(x => flags(x).includes("up") && !flags(x).includes("loopback"));
+        const first = candidates.sort((a, b) => (traffic.get(b.name) || 0) - (traffic.get(a.name) || 0))[0] || state.interfaces.find(x => !flags(x).includes("loopback"));
+        networkChoice = first ? first.name : null;
+      }
+      if (demand.storageInventory && !volumeChoice) {
+        const root = state.partitions.find(x => x.mountpoint === "/" || /^[A-Za-z]:[\\/]$/.test(x.mountpoint)) || state.partitions[0];
+        volumeChoice = root ? root.mountpoint : null;
+      }
+    }
+    async function sampleCPU() {
+      const rows = await read("metrics.cpu.times", {perCPU: false}), now = performance.now();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      // Windows kernel time already includes interrupts; Linux reports them separately.
+      const keys = ["user", "nice", "system", "idle", "iowait", "steal", ...($metrix.platform === "windows" ? [] : ["irq", "softirq"])];
+      if (!row || !keys.every(k => valid(row[k]))) { cpuBase = null; state.cpu = state.cpuBreakdown = null; clearHistory("cpu"); return; }
+      const total = keys.reduce((sum, k) => sum + row[k], 0), idle = row.idle;
+      const seconds = elapsed(cpuBase, now), delta = cpuBase ? total - cpuBase.total : 0, idleDelta = cpuBase ? idle - cpuBase.idle : 0;
+      state.cpu = seconds && delta > 0 && idleDelta >= 0 && idleDelta <= delta && keys.every(k => row[k] >= cpuBase.row[k]) ? (delta - idleDelta) / delta * 100 : null;
+      state.cpuBreakdown = valid(state.cpu) ? Object.fromEntries(["system", "user", "nice"].map(key => [key, (row[key] - cpuBase.row[key]) / delta * 100])) : null;
+      cpuBase = {time: now, total, idle, row};
+      if (!valid(state.cpu)) clearHistory("cpu");
+      remember("cpu", state.cpu);
+    }
+    async function sampleNetwork() {
+      const rows = await read("metrics.net.io", {perInterface: true}), now = performance.now();
+      const row = Array.isArray(rows) ? rows.find(x => x.name === networkChoice) : null;
+      const seconds = elapsed(netBase, now);
+      state.down = state.up = null;
+      if (row && valid(row.bytesRecv) && valid(row.bytesSent)) {
+        if (seconds && netBase.name === row.name && row.bytesRecv >= netBase.received && row.bytesSent >= netBase.sent) {
+          state.down = (row.bytesRecv - netBase.received) / seconds;
+          state.up = (row.bytesSent - netBase.sent) / seconds;
+        }
+        netBase = {time: now, name: row.name, received: row.bytesRecv, sent: row.bytesSent};
+      } else netBase = null;
+      if (!valid(state.down) || !valid(state.up)) clearHistory("network");
+      remember("network", valid(state.down) && valid(state.up) ? state.down + state.up : null);
+      remember("down", state.down); remember("up", state.up);
+    }
+    async function sampleMemory() {
+      const memory = await read("metrics.memory.virtual");
+      state.memory = memory && valid(memory.total) && memory.total > 0 && valid(memory.available) && memory.available <= memory.total ?
+        {total: memory.total, available: memory.available, used: memory.total - memory.available, percent: (memory.total - memory.available) / memory.total * 100} : null;
+      if (!state.memory) clearHistory("memory");
+      remember("memory", state.memory?.percent);
+    }
+    async function sampleDisk() {
+      state.disk = volumeChoice ? await read("metrics.disk.usage", {path: volumeChoice}) : null;
+      state.uptime = await read("metrics.host.uptime");
+    }
+    async function samplePower() {
+      let battery = null;
+      if (await supported("navigator.getBattery")) {
+        check();
+        try { const b = await navigator.getBattery(); check(); if (valid(b.level) && b.level <= 1) battery = {level: b.level, charging: b.charging}; }
+        catch (error) { check(); /* A desktop can have no system battery. */ }
+      }
+      const devices = demand.devices ? await read("power.devices") : state.devices;
+      state.battery = battery;
+      state.devices = Array.isArray(devices) ? devices : [];
+    }
+    async function sampleHardware() {
+      const hardware = {};
+      for (const [key, command] of [["memory", "metrics.memory.details"], ["thermal", "metrics.thermal.state"],
+        ["fans", "metrics.sensors.fans"], ["temperatures", "metrics.sensors.temperatures"], ["battery", "power.batteryInfo"]]) {
+        hardware[key] = await read(command);
+      }
+      state.hardware = {...state.hardware, ...hardware};
+      const power = hardware.battery?.chargeRateMW;
+      remember("energy", finite(power) ? Math.abs(power) / 1000 : null);
+    }
+    async function sampleGPU() {
+      const gpu = await read("metrics.gpu.snapshot");
+      state.hardware = {...state.hardware, gpu};
+      const devices = (gpu?.devices || []).filter(device => valid(device.utilizationPercent));
+      if (!devices.length) clearHistory("gpu");
+      remember("gpu", devices.length ? devices.reduce((sum, device) => sum + device.utilizationPercent, 0) / devices.length : null);
+    }
+    async function sampleDetails() {
+      const detail = {...state.details};
+      const snapshot = await read("metrics.process.snapshot"), now = performance.now(), seconds = elapsed(processBase, now);
+      const processes = Array.isArray(snapshot?.processes) ? snapshot.processes : [];
+      const warmup = !processBase && processes.some(p => valid(p.cpuSeconds) && valid(p.createTime) && p.createTime > 0);
+      state.processes = processes.map(p => {
+        const before = processBase?.rows.get(p.pid);
+        const cpu = seconds && valid(p.createTime) && p.createTime > 0 && before?.createTime === p.createTime && valid(p.cpuSeconds) && valid(before.cpuSeconds) && p.cpuSeconds >= before.cpuSeconds ? (p.cpuSeconds - before.cpuSeconds) / seconds * 100 : null;
+        const cpuWindow = valid(cpu) ? [...(before.cpuWindow || []).slice(-3), cpu] : [];
+        return {...p, cpu, cpuWindow};
+      });
+      state.processCount = snapshot ? processes.length : null;
+      if (ui.selected && !state.processes.some(p => identity(p) === ui.selected)) clearSelection();
+      processBase = snapshot ? {time: now, rows: new Map(state.processes.map(p => [p.pid, p])), warmup} : null;
+      updateProcessRanks();
+      detail.partial = snapshot?.partial === true;
+      state.details = detail;
+      publish();
+      if (!wantsProcessNetwork()) return;
+      const byPID = processBase?.rows || new Map();
+      const network = await read("metrics.process.network"), at = performance.now(), dt = elapsed(processNetBase, at);
+      const rows = Array.isArray(network?.processes) ? network.processes : [];
+      state.processNetwork = rows.flatMap(row => {
+        const p = byPID.get(row.pid);
+        const before = processNetBase?.rows.get(row.pid);
+        if (!p || !valid(p.createTime) || p.createTime === 0 || !dt || before?.createTime !== p.createTime || !valid(row.receivedBytes) || !valid(row.sentBytes) || row.receivedBytes < before.receivedBytes || row.sentBytes < before.sentBytes) return [];
+        return [{pid: p.pid, createTime: p.createTime, down: (row.receivedBytes - before.receivedBytes) / dt, up: (row.sentBytes - before.sentBytes) / dt}];
+      });
+      state.processNetworkByIdentity = new Map(state.processNetwork.map(p => [identity(p), p]));
+      state.topProcesses.network = rankProcesses("network", PROCESS_ROWS);
+      processNetBase = network ? {time: at, warmup: !processNetBase, rows: new Map(rows.flatMap(row => {
+        const p = byPID.get(row.pid);
+        return p && valid(p.createTime) && p.createTime > 0 && valid(row.receivedBytes) && valid(row.sentBytes) ? [[row.pid, {...row, createTime: p.createTime}]] : [];
+      }))} : null;
+    }
+    function processAvailable(section) {
+      return capabilities["metrics.process.snapshot"] !== false && (section !== "network" || capabilities["metrics.process.network"] !== false);
+    }
+    function needsProcesses() {
+      return ui.view === "processes" && processAvailable("cpu") || ui.inspect && ui.selected !== null;
+    }
+    const wantsProcessNetwork = () => ui.view === "processes";
+    async function sampleSelected() {
+      const p = processByIdentity(ui.selected);
+      if (!p || !valid(p.createTime) || p.createTime === 0) return;
+      const key = ui.selected;
+      const info = await read("metrics.process.info", {pid: p.pid, createTime: p.createTime});
+      const stats = await read("metrics.process.stats", {pid: p.pid});
+      if (ui.selected !== key) return;
+      ui.info = info && info.createTime === p.createTime ? info : null;
+      ui.stats = stats && stats.createTime === p.createTime ? stats : null;
+    }
+    async function sampleDiskIO() {
+      const value = await read("metrics.disk.io"), now = performance.now();
+      const rows = value && Object.values(value);
+      const names = rows?.map(r => r.name).sort().join("|");
+      const total = key => rows?.every(r => valid(r[key])) ? rows.reduce((sum, r) => sum + r[key], 0) : null;
+      const readBytes = total("readBytes"), writeBytes = total("writeBytes"), dt = elapsed(diskBase, now);
+      state.diskRead = state.diskWrite = null;
+      if (rows?.length && valid(readBytes) && valid(writeBytes)) {
+        if (dt && names === diskBase.names && readBytes >= diskBase.readBytes && writeBytes >= diskBase.writeBytes) {
+          state.diskRead = (readBytes - diskBase.readBytes) / dt; state.diskWrite = (writeBytes - diskBase.writeBytes) / dt;
+        }
+        diskBase = {time: now, names, readBytes, writeBytes};
+      } else diskBase = null;
+      if (!valid(state.diskRead)) clearHistory("disk");
+      remember("disk", valid(state.diskRead) ? state.diskRead + state.diskWrite : null);
+    }
+    async function probeTray() {
+      const display = trayDisplay();
+      if (display === "rich") await supported("render.tray.content");
+      if (display === "cat") {
+        await supported("render.tray.iconAnimation");
+        // This probe can switch demand between the selected metric and CPU.
+        if (syncDemand(outputs)) batch = generation;
+      }
+      if (effectiveTrayMode() !== "cat" && trayMetric() !== "network") await supported("render.tray.content.icon");
+    }
+    async function sample() {
+      const now = performance.now(), wall = Date.now();
+      if (lastClock && (now - lastClock.now > MAX_GAP || now < lastClock.now || Math.abs((wall - lastClock.wall) - (now - lastClock.now)) > 5000)) {
+        sampleWork = true; resetRates(); for (const key of Object.keys(due)) due[key] = 0;
+      }
+      lastClock = {now, wall};
+      if (!outputs || outputs.tray) await probeTray();
+      if (panelVisible()) {
+        for (const name of ["metrics.process.snapshot", ...(wantsProcessNetwork() ? ["metrics.process.network"] : [])]) {
+          await supported(name); check();
+        }
+      }
+      for (const name of ["process.activate", "process.terminate", "process.kill", "storage.eject", "metrics.process.info", "showItemInFolder", "showOpenDialog", "showMessageBox"]) {
+        if (actionsEnabled()) await supported(name);
+        else { if (capabilities[name] !== false) sampleWork = true; capabilities[name] = false; }
+        check();
+      }
+      if (panelVisible()) {
+        const needed = needsProcesses();
+        if (needed && !demand.details) due.details = 0;
+        demand.details = needed;
+      }
+      for (const [key, task] of [["cpu", sampleCPU], ["memory", sampleMemory], ["inventory", inventory], ["network", sampleNetwork],
+        ["details", sampleDetails], ["selected", sampleSelected], ["diskIO", sampleDiskIO], ["disk", sampleDisk],
+        ["volumes", async () => { state.details.volumes = await read("metrics.disk.volumes"); }], ["power", samplePower], ["gpu", sampleGPU], ["hardware", sampleHardware]]) {
+        check(); await flushReveal(); check();
+        if (key === "inventory" ? !demand.networkInventory && !demand.storageInventory : !demand[key]) continue;
+        if (key === "details" && !needsProcesses() || key === "selected" && (!ui.inspect || !ui.selected)) continue;
+        if (due[key] == null || performance.now() >= due[key]) {
+          const started = performance.now(), deadline = due[key] > 0 ? due[key] : started;
+          sampleWork = true;
+          await task(); check();
+          // Keep the original cadence and skip deadlines missed during a slow read.
+          const warmup = key === "details" && (processBase?.warmup || processNetBase?.warmup);
+          const finished = performance.now(), period = warmup ? 1000 : PERIOD[key], first = warmup ? started + period : deadline + period;
+          due[key] = first > finished ? first : first + (Math.floor((finished - first) / period) + 1) * period;
+        }
+      }
+    }
+    function panelProjection() {
+      const visible = [state.cpu, state.memory, state.down, state.up, state.disk, state.uptime, state.battery,
+        state.devices, state.hardware.gpu, histories.cpu, histories.memory, histories.network,
+        capabilities, state.errors, [...readingErrors].sort(), action.error, networkChoice, volumeChoice, state.interfaces, state.partitions];
+      if (panelVisible()) {
+        const rows = visibleProcesses(ui.sort, PROCESS_ROWS).map(p => [p.pid, p.createTime, p.name, processValue(p, ui.sort)]);
+        const selected = processByIdentity(ui.selected);
+        visible.push(state.cpuBreakdown, state.hardware, state.details, state.diskRead, state.diskWrite,
+          histories.gpu, histories.disk, histories.energy, histories.down, histories.up, rows,
+          state.processCount, ui.selected, ui.inspect, ui.view, ui.metric, ui.sort, ui.info, ui.stats,
+          selected ? [selected.pid, selected.createTime, selected.name, selected.cpu, selected.rssBytes] : null,
+          !!processBase, !!processBase?.warmup, !!processNetBase, !!processNetBase?.warmup);
+      }
+      return snapshot(visible);
+    }
+    function run(env) {
+      currentEnv = env; syncInputs(env); syncDemand(); publish(); subscribeOutputs(); requested = true;
+      if (sampling) return;
+      sampling = true;
+      (async () => {
+        try {
+          while (requested) {
+            requested = false; batch = generation; sampleWork = false;
+            if (sampleError) { sampleError = false; sampleWork = true; }
+            try { await sample(); } catch (error) { if (error !== stale) { sampleError = true; sampleWork = true; } }
+            if (sampleWork) publish();
+          }
+        } finally { sampling = false; }
+      })();
+    }
+
+    const text = (value, props) => h("Text", {fontSize: 13, ...props}, String(value));
+    const row = (label, value) => h("Row", {gap: 8, alignItems: "center"}, text(label, {textColor: C.muted, minWidth: 0, grow: 1, singleLine: true, ellipsis: "…"}), text(value, {fontFeatures: "tnum", singleLine: true, maxWidth: 140, minWidth: 0}));
+    const heading = title => text(title, {fontSize: 12, fontWeight: 600});
+    const preciseBytes = n => valid(n) && n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(2) + " GB" : bytes(n);
+    const decimalPercent = n => valid(n) ? n.toFixed(1) + "%" : "—";
+    const temperature = n => finite(n) ? Math.round(n) + " °C" : "—";
+    const diskPercent = disk => valid(disk?.used) && valid(disk?.total) && disk.total > 0 ? disk.used / disk.total * 100 : null;
+    const mini = (label, value) => h("Column", {gap: 2, minWidth: 0}, text(label, {fontSize: 11.5, textColor: C.muted, singleLine: true, ellipsis: "…"}), text(value, {fontSize: 12, fontFeatures: "tnum", singleLine: true, ellipsis: "…"}));
+    // Facts sit in a three-column grid so labels line up across rows.
+    const facts = (...items) => {
+      const children = items.flat().filter(Boolean);
+      return children.length ? h("Grid", {columns: 3, gap: 10, fillWidth: true}, children) : null;
+    };
+    const card = (key, ...children) => h("Column", {key: key + "-card", fillWidth: true, minWidth: 0, gap: 8, paddingX: 12, paddingY: 10,
+      background: "surface", border: [1, "border"], radius: 8}, children);
+    const header = (title, ...right) => h("Row", {fillWidth: true, gap: 6, alignItems: "center", minHeight: 22}, heading(title), h("Spacer"), right);
+    const ICON = {
+      cpu: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M6 18H18V6H6V18ZM14 20H10V22H8V20H5C4.44772 20 4 19.5523 4 19V16H2V14H4V10H2V8H4V5C4 4.44772 4.44772 4 5 4H8V2H10V4H14V2H16V4H19C19.5523 4 20 4.44772 20 5V8H22V10H20V14H22V16H20V19C20 19.5523 19.5523 20 19 20H16V22H14V20ZM8 8H16V16H8V8Z"/></svg>',
+      activate: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M10 6V8H5V19H16V14H18V20C18 20.5523 17.5523 21 17 21H4C3.44772 21 3 20.5523 3 20V7C3 6.44772 3.44772 6 4 6H10ZM21 3V11H19L18.9999 6.413L11.2071 14.2071L9.79289 12.7929L17.5849 5H13V3H21Z"/></svg>',
+      folder: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M4 5V19H20V7H11.5858L9.58579 5H4ZM12.4142 5H21C21.5523 5 22 5.44772 22 6V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H10.4142L12.4142 5Z"/></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM12 10.5858L14.8284 7.75736L16.2426 9.17157L13.4142 12L16.2426 14.8284L14.8284 16.2426L12 13.4142L9.17157 16.2426L7.75736 14.8284L10.5858 12L7.75736 9.17157L9.17157 7.75736L12 10.5858Z"/></svg>',
+      eject: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.73703 13H16.263L12 6.60558L7.73703 13ZM12.416 3.62407L19.4818 14.2227C19.6349 14.4524 19.5729 14.7629 19.3431 14.9161C19.261 14.9708 19.1645 15 19.0657 15H4.93426C4.65812 15 4.43426 14.7762 4.43426 14.5C4.43426 14.4013 4.46348 14.3048 4.51823 14.2227L11.584 3.62407C11.7372 3.39431 12.0476 3.33222 12.2774 3.4854C12.3323 3.52201 12.3794 3.56914 12.416 3.62407ZM5 17H19C19.5523 17 20 17.4477 20 18C20 18.5523 19.5523 19 19 19H5C4.44772 19 4 18.5523 4 18C4 17.4477 4.44772 17 5 17Z"/></svg>',
+      sorted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" xmlns="http://www.w3.org/2000/svg"><path d="M6 9L12 15L18 9"/></svg>'
+    };
+    function iconButton(icon, label, onClick) {
+      return h("ButtonBase", {label, tooltip: label, onClick, width: 28, height: 28, shrink: 0, radius: 8, background: "#00000000",
+      tw: "items-center justify-center hover:bg-surfaceHover pressed:bg-surfacePressed"}, h("Icon", {svg: ICON[icon], width: 14, height: 14, fontSize: 14, textColor: C.muted}));
+    }
+    const scaleOf = name => ["network", "down", "up", "disk"].includes(name) ? Math.max(1, ...historySignal(name)()) * 1.1 : 100;
+    function chart(name, height = 20, widget = false) {
+      const points = historySignal(name)();
+      const series = [{name, color: widget ? "accent" : "text", points: chartPoints(name)}];
+      return points.length > 1 ? h("Chart", widget ? {type: "line", ...(height === null ? {} : {height}), series, yDomain: [0, scaleOf(name)], strokeWidth: 1.5} : {type: "line", width: 40, height, axes: false, grid: false, hover: false, appear: false,
+        strokeWidth: 1, yDomain: [0, scaleOf(name)], series}) : null;
+    }
+    // Tiles reserve the sparkline's height before two samples exist, so the grid doesn't jump.
+    function spark(name) {
+      return historySignal(name)().length > 1 ? h("Chart", {type: "area", height: 24, fillWidth: true, axes: false, grid: false, hover: false, appear: false,
+        strokeWidth: 1, yDomain: [0, scaleOf(name)], series: [{name, color: C.accent, points: chartPoints(name)}]}) : h("Box", {height: 24});
+    }
+    function chooseNetwork(name) {
+      generation++; networkChoice = name; resetNetwork(); due.network = 0; run(currentEnv); publish();
+    }
+    function chooseVolume(path) {
+      generation++; volumeChoice = path; state.disk = null; due.disk = due.volumes = 0; run(currentEnv); publish();
+    }
+    function showMetric(metric) {
+      if (ui.view === "overview" && ui.metric === metric) return;
+      ui.metric = metric; setView("overview");
+    }
+    function setView(view) {
+      const wasNeeded = needsProcesses();
+      ui.view = view;
+      const needed = needsProcesses();
+      // A fresh process baseline avoids rates measured across the time the table was hidden.
+      if (needed !== wasNeeded) { processBase = processNetBase = null; generation++; if (needed) due.details = 0; }
+      run(currentEnv); publish();
+    }
+    function sortBy(section) {
+      if (ui.sort === section) return;
+      ui.sort = section; ui.orders = {}; publish();
+    }
+    async function act(key, task) {
+      if (runningActions.has(key)) return;
+      runningActions.add(key);
+      const seq = ++action.seq;
+      action.error = null;
+      try { await task(); }
+      catch { if (action.seq === seq) action.error = T.actionFailed; }
+      finally { runningActions.delete(key); publish(); }
+    }
+    async function sendControl(command, args) {
+      await $metrix.system(command, args);
+      due.details = due.inventory = due.volumes = due.disk = 0; run(currentEnv);
+    }
+    async function eject(volume, name) {
+      return act("storage.eject" + volume.path, async () => {
+        const answer = await $metrix.showMessageBox({type: "warning", title: fill(T.ejectTitle, {name}), message: fill(T.ejectMessage, {target: name + "\n" + volume.path}), buttons: [T.cancel, T.ejectButton]});
+        if (answer === 1) await sendControl("storage.eject", {path: volume.path, uuid: volume.uuid});
+      });
+    }
+    function revealProcess(p) {
+      const key = identity(p);
+      if (pendingReveal?.key === key || revealing?.key === key) return;
+      pendingReveal = {key, p, generation}; run(currentEnv);
+    }
+    function currentReveal(request) {
+      return panelVisible() && request.generation === generation && ui.selected === request.key &&
+        actionsEnabled() && state.processes.some(p => identity(p) === request.key);
+    }
+    async function flushReveal() {
+      if (!pendingReveal || revealing) return;
+      const request = pendingReveal; pendingReveal = null;
+      if (!currentReveal(request)) return;
+      const seq = ++action.seq;
+      revealing = request; action.error = null;
+      try {
+        const p = request.p;
+        if (!await supported("metrics.process.info")) throw new Error("Process info unavailable");
+        check(); if (!currentReveal(request)) return;
+        const info = await $metrix.system("metrics.process.info", {pid: p.pid, createTime: p.createTime});
+        check();
+        if (!currentReveal(request)) return;
+        if (!info?.path || info.createTime !== p.createTime) throw new Error("Program path unavailable");
+        const bundle = $metrix.platform === "darwin" && info.path.match(/^(.+?\.app)(?:\/|$)/);
+        const path = bundle ? bundle[1] : info.path;
+        try { await $metrix.showItemInFolder(path); }
+        catch {
+          if (!currentReveal(request)) return;
+          const selected = await $metrix.showOpenDialog({title: T.revealTitle, defaultPath: path, buttonLabel: T.allow, message: T.revealMessage});
+          if (currentReveal(request) && selected?.length) await $metrix.showItemInFolder(path);
+        }
+      } catch (error) {
+        if (error !== stale && currentReveal(request) && action.seq === seq) action.error = T.revealFailed;
+      } finally { revealing = null; publish(); }
+    }
+    async function quitProcess(p) {
+      return act("quit" + identity(p), async () => {
+        const name = processName(p);
+        const options = [["process.terminate", T.quitButton], ["process.kill", T.forceQuit]].filter(([command]) => capabilities[command]);
+        const answer = await $metrix.showMessageBox({type: "warning", title: fill(T.quitTitle, {name}),
+          message: fill(T.quitMessage, {name, pid: p.pid}), buttons: [T.cancel, ...options.map(([, label]) => label)]});
+        const selected = options[answer - 1];
+        if (selected) await sendControl(selected[0], {pid: p.pid, createTime: p.createTime});
+      });
+    }
+    function processActions(p, env) {
+      if (!actionsEnabled(env) || !valid(p.createTime) || p.createTime === 0) return null;
+      const name = processName(p);
+      return h("Row", {gap: 1, shrink: 0},
+        capabilities["process.activate"] ? iconButton("activate", fill(T.activate, {name}), () => act("activate" + identity(p), () => sendControl("process.activate", {pid: p.pid, createTime: p.createTime}))) : null,
+        capabilities["metrics.process.info"] && capabilities.showItemInFolder && capabilities.showOpenDialog ? iconButton("folder", fill(T.reveal, {name}), () => { selectProcess(p, false); revealProcess(p); }) : null,
+        (capabilities["process.terminate"] || capabilities["process.kill"]) && capabilities.showMessageBox ? iconButton("close", fill(T.quit, {name}), () => quitProcess(p)) : null);
+    }
+    function selector(label, value, choices, choose, display = value) {
+      if (choices.length < 2) return text(display, {fontSize: 11.5, textColor: C.muted, singleLine: true, ellipsis: "…", minWidth: 0});
+      return h("MenuButton", {label: display, tooltip: label + ": " + value, fontSize: 11.5, maxWidth: 150, height: 26, paddingX: 6, paddingY: 0,
+        background: "#00000000", border: [0, "border"], menu: choices.map(choice => ({label: choice.label, radio: true, checked: choice.value === value, onClick: () => choose(choice.value)}))});
+    }
+
+    // Overview: four tiles, then the selected metric's history and breakdown.
+    function tile(metric, label, value, detail, history) {
+      const active = ui.view === "overview" && ui.metric === metric;
+      return h("ButtonBase", {key: "tile-" + metric, label: label + " " + value, onClick: () => showMetric(metric), minWidth: 0, fillWidth: true,
+        radius: 8, background: active ? C.selected : "surface", border: [1, active ? C.accent : "border"], paddingX: 10, paddingY: 8,
+        justify: "start", alignItems: "stretch", tw: "hover:bg-surfaceHover"},
+        h("Column", {gap: 2, fillWidth: true, minWidth: 0},
+          text(label, {fontSize: 11.5, textColor: C.muted, singleLine: true}),
+          text(value, {fontSize: 18, fontWeight: 650, fontFeatures: "tnum", singleLine: true, ellipsis: "…"}),
+          text(detail || " ", {fontSize: 11, textColor: C.muted, fontFeatures: "tnum", singleLine: true, ellipsis: "…"}),
+          spark(history)));
+    }
+    function tiles() {
+      const disk = diskPercent(state.disk);
+      return h("Grid", {columns: 2, gap: 8, fillWidth: true},
+        tile("cpu", T.cpu, pct(state.cpu), valid(state.cpuBreakdown?.user) ? fill(T.userSystem, {user: pct(state.cpuBreakdown.user), system: pct(state.cpuBreakdown.system)}) : "", "cpu"),
+        tile("memory", T.memory, pct(state.memory?.percent), state.memory ? bytes(state.memory.used) + " / " + bytes(state.memory.total) : "", "memory"),
+        tile("network", T.network, "↓ " + speed(state.down), "↑ " + speed(state.up), "network"),
+        tile("disk", T.disk, pct(disk), state.disk ? fill(T.freeOf, {free: bytes(state.disk.free)}) : "", "disk"));
+    }
+    function history(metric) {
+      const percent = metric === "cpu" || metric === "memory";
+      const lines = metric === "network" ? [["down", T.download, C.accent], ["up", T.upload, "#f59e0b"]] : [[metric, T[metric], C.accent]];
+      if (lines.every(([key]) => historySignal(key)().length < 2)) return h("Box", {height: 120});
+      const format = percent ? decimalPercent : speed;
+      const peak = percent ? null : Math.max(0, ...lines.flatMap(([key]) => historySignal(key)()));
+      return h("Column", {gap: 4, fillWidth: true},
+        h("Chart", {type: "area", height: 120, fillWidth: true, axes: percent ? {x: false, y: true} : false, yTicks: 3, appear: false, hover: true,
+          legend: lines.length > 1, strokeWidth: 1.5, yDomain: [0, percent ? 100 : scaleOf(lines[0][0] === "down" ? "network" : metric)],
+          label: T[metric], series: lines.map(([key, name, color]) => ({name, color, points: historySignal(key)().map((y, x) => ({x, y, valueLabel: format(y)}))}))}),
+        peak != null ? text(fill(T.peak, {value: speed(peak)}), {fontSize: 11, textColor: C.muted, fontFeatures: "tnum"}) : null);
+    }
+    function breakdown(metric, env) {
+      const memory = state.hardware.memory;
+      const temperatures = validTemperatures();
+      const sensor = pattern => temperatures.find(s => pattern.test(s.sensorKey || ""))?.temperature;
+      if (metric === "cpu") {
+        const cpuTemp = sensor(/cpu.*die|cpu.*proximity|soc|pacc|eacc/i);
+        return facts(["system", "user", "nice"].filter(key => valid(state.cpuBreakdown?.[key])).map(key => mini(T[key], decimalPercent(state.cpuBreakdown[key]))),
+          cpuTemp != null ? mini(T.temp, temperature(cpuTemp)) : null);
+      }
+      if (metric === "memory") {
+        const memoryTemp = sensor(/memory|dram/i);
+        return facts(mini(T.used, preciseBytes(state.memory?.used)), mini(T.free, preciseBytes(state.memory?.available)),
+          [["cachedFilesBytes", T.cached], ["appBytes", T.app], ["wiredBytes", T.wired], ["compressedBytes", T.compressed]]
+            .filter(([key]) => valid(memory?.[key]) && memory?.supported?.[key] !== false).map(([key, label]) => mini(label, preciseBytes(memory[key]))),
+          memoryTemp != null ? mini(T.temp, temperature(memoryTemp)) : null);
+      }
+      if (metric === "network") return h("Column", {gap: 8, fillWidth: true},
+        h("Row", {gap: 8, alignItems: "center", fillWidth: true}, text(T.interface, {fontSize: 11.5, textColor: C.muted, grow: 1}),
+          selector(T.interface, networkChoice, state.interfaces.map(i => ({label: i.name, value: i.name})), chooseNetwork, networkChoice || "—")),
+        facts(mini(T.download, speed(state.down)), mini(T.upload, speed(state.up))));
+      const volume = state.details.volumes?.volumes?.find(v => v.path === volumeChoice);
+      const name = volume?.name || (volumeChoice === "/" ? T.systemVolume : volumeChoice || "—");
+      const canEject = actionsEnabled(env) && volume?.external === true && volume.ejectable === true && volume.uuid && capabilities["storage.eject"] && capabilities.showMessageBox;
+      const percent = diskPercent(state.disk);
+      return h("Column", {gap: 8, fillWidth: true},
+        h("Row", {gap: 8, alignItems: "center", fillWidth: true}, text(T.volume, {fontSize: 11.5, textColor: C.muted, grow: 1}),
+          selector(T.volume, volumeChoice, state.partitions.map(p => ({label: p.mountpoint, value: p.mountpoint})), chooseVolume, name),
+          canEject ? iconButton("eject", fill(T.eject, {name}), () => eject(volume, name)) : null),
+        percent != null ? h("Progress", {value: percent / 100, height: 4, fillWidth: true}) : null,
+        facts(mini(T.used, bytes(state.disk?.used)), mini(T.free, bytes(state.disk?.free)), mini(T.total, bytes(state.disk?.total)),
+          mini(T.read, speed(state.diskRead)), mini(T.write, speed(state.diskWrite))));
+    }
+    function overview(env) {
+      return card("overview-" + ui.metric, header(T[ui.metric]), history(ui.metric), breakdown(ui.metric, env));
+    }
+
+    // Processes: one table sorted by any column; selecting a row opens the inspector.
+    function selectProcess(p, inspect = true) {
+      if (ui.selected !== identity(p)) {
+        generation++; ui.selected = identity(p); ui.info = ui.stats = null; due.selected = 0;
+      }
+      if (inspect) ui.inspect = true; run(currentEnv); publish();
+    }
+    function processValue(p, section, sorting = false) {
+      if (section === "cpu") return sorting && p.cpuWindow?.length ? p.cpuWindow.reduce((sum, n) => sum + n, 0) / p.cpuWindow.length : p.cpu;
+      if (section === "memory") return p.rssBytes;
+      const net = state.processNetworkByIdentity.get(identity(p));
+      return net ? net.down + net.up : null;
+    }
+    function rankProcesses(section, count) {
+      const top = [];
+      // Processes without a reading yet rank last, so the table fills on the first sample.
+      for (const process of state.processes) {
+        const value = valid(processValue(process, section)) ? processValue(process, section, true) : -1;
+        let at = top.findIndex(item => value > item.value || value === item.value && process.pid < item.process.pid);
+        if (at < 0) at = top.length;
+        if (at < count) {
+          top.splice(at, 0, {process, value});
+          if (top.length > count) top.pop();
+        }
+      }
+      return top.map(item => item.process);
+    }
+    function updateProcessRanks() {
+      state.topProcesses = {cpu: rankProcesses("cpu", PROCESS_ROWS), memory: rankProcesses("memory", PROCESS_ROWS), network: rankProcesses("network", PROCESS_ROWS)};
+    }
+    function processByIdentity(key) {
+      const p = key && processBase?.rows.get(Number(key.split(":")[0]));
+      return p && identity(p) === key ? p : null;
+    }
+    function visibleProcesses(section, count) {
+      const pinned = ui.inspect && ui.selected ? ui.orders[section] : null;
+      return pinned?.length ? pinned.map(processByIdentity).filter(Boolean) : state.topProcesses[section].slice(0, count);
+    }
+    // While a process is inspected the order is frozen, so the row under the pointer stays put.
+    function processRows(section, count) {
+      const rows = visibleProcesses(section, count);
+      if (!(ui.inspect && ui.selected && ui.orders[section]?.length)) ui.orders[section] = rows.map(identity);
+      return rows;
+    }
+    const COLUMN = 64;
+    function column(section, label) {
+      const active = ui.sort === section;
+      return h("ButtonBase", {label: fill(T.sortBy, {name: label}), onClick: () => sortBy(section), width: COLUMN, height: 24, shrink: 0, justify: "end", radius: 6,
+        background: "#00000000", tw: "hover:bg-surfaceHover"},
+        h("Row", {gap: 2, alignItems: "center"}, text(label, {fontSize: 11.5, fontWeight: active ? 600 : 400, textColor: active ? "text" : C.muted, singleLine: true}),
+          active ? h("Icon", {svg: ICON.sorted, width: 10, height: 10, fontSize: 10, textColor: "text"}) : null));
+    }
+    function processTable() {
+      const network = processAvailable("network");
+      const rows = processRows(ui.sort, PROCESS_ROWS);
+      const failed = readingErrors.has("metrics.process.snapshot");
+      const waiting = !processBase || processBase.warmup || ui.sort === "network" && (!processNetBase || processNetBase.warmup);
+      const value = (p, section) => {
+        const n = processValue(p, section);
+        return text(section === "cpu" ? decimalPercent(n) : section === "memory" ? bytes(n) : speed(n),
+          {fontFeatures: "tnum", singleLine: true, width: COLUMN, shrink: 0, textAlign: "end", fontSize: 12, textColor: ui.sort === section ? "text" : C.muted});
+      };
+      return card("processes",
+        h("Row", {fillWidth: true, alignItems: "center", gap: 0},
+          text(state.processCount != null ? fill(T.processCount, {n: state.processCount}) : T.process, {fontSize: 11.5, textColor: C.muted, grow: 1, minWidth: 0, singleLine: true}),
+          column("cpu", T.cpu), column("memory", T.memory), network ? column("network", T.network) : null),
+        h("Column", {fillWidth: true, gap: 0, minHeight: PROCESS_ROWS * 30}, rows.length ? rows.map(p => {
+          const name = processName(p);
+          return h("ButtonBase", {key: "process-" + identity(p), label: name, tooltip: name, onClick: () => selectProcess(p), height: 30, fillWidth: true, minWidth: 0,
+            radius: 6, background: ui.selected === identity(p) ? C.selected : "#00000000", justify: "start", tw: "hover:bg-surfaceHover"},
+            h("Row", {fillWidth: true, minWidth: 0, gap: 0, alignItems: "center"},
+              text(name, {singleLine: true, ellipsis: "…", minWidth: 0, grow: 1, fontSize: 12.5}),
+              value(p, "cpu"), value(p, "memory"), network ? value(p, "network") : null));
+        }) : text(!failed && waiting ? T.waiting : T.noProcesses, {fontSize: 11.5, textColor: C.muted, paddingY: 8})),
+        state.details.partial ? text(T.partial, {fontSize: 11.5, textColor: C.muted}) : null);
+    }
+    function inspector(env, wide) {
+      const p = processByIdentity(ui.selected), info = ui.info, stats = ui.stats;
+      const io = stats?.io, read = io?.[$metrix.platform === "darwin" ? "diskReadBytes" : "readBytes"], written = io?.[$metrix.platform === "darwin" ? "diskWriteBytes" : "writeBytes"];
+      return h("Column", {key: "monitor-inspector", ...(wide ? {width: 320, shrink: 0} : {fillWidth: true}), fillHeight: true, minHeight: 0, background: "surface", padding: 12, gap: 8},
+        h("Row", {height: 32, gap: 8, alignItems: "center", fillWidth: true}, text(p?.name || T.process, {fontSize: 13, fontWeight: 600, grow: 1, minWidth: 0, singleLine: true, ellipsis: "…"}),
+          iconButton("close", T.close, () => { ui.inspect = false; publish(); })),
+        p ? processActions(p, env) : null,
+        action.error ? text(action.error, {fontSize: 11.5, textColor: C.muted}) : null,
+        h("Scroll", {grow: 1, minHeight: 0, fillWidth: true}, h("Column", {fillWidth: true, gap: 10},
+          p ? [row(T.pid, p.pid), valid(p.cpu) ? row(T.cpu, decimalPercent(p.cpu)) : null, valid(p.rssBytes) ? row(T.memory, bytes(p.rssBytes)) : null,
+            stats?.status?.length ? row(T.status, stats.status.join(", ")) : null, valid(stats?.threads) ? row(T.threads, stats.threads) : null,
+            valid(read) ? row(T.read, bytes(read)) : null, valid(written) ? row(T.write, bytes(written)) : null,
+            info?.path ? text(info.path, {fontSize: 12, textColor: C.muted, minWidth: 0}) : null,
+            valid(p.createTime) && p.createTime > 0 ? row(T.started, new Date(p.createTime).toLocaleString()) : null] : null)));
+    }
+
+    // Hardware: power, peripherals, graphics and sensors.
+    function hardwareCards() {
+      const hardware = state.hardware, battery = hardware.battery, cards = [];
+      if ((state.battery || battery?.present === true) && battery?.present !== false) {
+        const info = battery || {};
+        const watts = n => finite(n) ? (n / 1000).toFixed(1) + " W" : null;
+        cards.push(card("battery", header(T.battery, text(pct(state.battery?.level * 100), {fontFeatures: "tnum", fontWeight: 600})),
+          valid(state.battery?.level) ? h("Progress", {value: state.battery.level, height: 4, fillWidth: true}) : null,
+          facts(valid(info.healthPercent) ? mini(T.health, pct(info.healthPercent)) : null,
+            valid(info.fullCapacityMWh) ? mini(T.fullCapacity, (info.fullCapacityMWh / 1000).toFixed(1) + " Wh") : null,
+            valid(info.designCapacityMWh) ? mini(T.designCapacity, (info.designCapacityMWh / 1000).toFixed(1) + " Wh") : null,
+            info.externalPower == null ? null : mini(T.powerSource, info.externalPower ? T.adapter : T.battery),
+            typeof state.battery?.charging === "boolean" ? mini(T.charging, state.battery.charging ? T.yes : T.no) : null,
+            valid(info.cycleCount) ? mini(T.cycles, info.cycleCount) : null,
+            info.condition ? mini(T.condition, info.condition) : null,
+            valid(info.voltageV) ? mini(T.voltage, info.voltageV.toFixed(1) + " V") : null,
+            watts(info.chargeRateMW) ? mini(T.power, watts(info.chargeRateMW)) : null)));
+      }
+      if (state.devices.length) {
+        const known = state.devices.filter(device => valid(device.batteryLevel) && device.batteryLevel <= 1);
+        const unknown = state.devices.filter(device => !known.includes(device));
+        cards.push(card("devices", header(T.devices), known.map(device => row(device.name || T.device, pct(device.batteryLevel * 100))),
+          unknown.length ? h("Collapsible", {label: fill(T.otherDevices, {n: unknown.length})}, h("Column", {gap: 5, paddingTop: 5}, unknown.map(device => row(device.name || T.device, "—")))) : null));
+      }
+      const gpus = hardware.gpu?.devices || [];
+      if (gpus.length) cards.push(card("gpu", header(T.gpu, chart("gpu")), gpus.map(gpu => h("Column", {gap: 6}, row(gpu.name || T.gpu, pct(gpu.utilizationPercent)),
+        facts(valid(gpu.coreClockHz) ? mini(T.coreClock, (gpu.coreClockHz / 1e9).toFixed(2) + " GHz") : null,
+          valid(gpu.memoryClockHz) ? mini(T.memoryClock, (gpu.memoryClockHz / 1e9).toFixed(2) + " GHz") : null,
+          valid(gpu.memoryUsedBytes) ? mini(T.gpuMemory, preciseBytes(gpu.memoryUsedBytes)) : null,
+          valid(gpu.memoryTotalBytes) ? mini(T.total, preciseBytes(gpu.memoryTotalBytes)) : null,
+          finite(gpu.temperatureC) ? mini(T.temp, temperature(gpu.temperatureC)) : null)))));
+      const fans = hardware.fans?.devices || [];
+      const temperatures = validTemperatures();
+      const thermal = T.thermal[hardware.thermal?.state];
+      if (fans.length || temperatures.length || thermal) cards.push(card("sensors", header(T.sensors, thermal ? text(thermal, {fontSize: 11.5, textColor: C.muted}) : null),
+        fans.filter(fan => valid(fan.rpm)).map(fan => row(fan.name || T.fan, Math.round(fan.rpm) + " RPM")),
+        temperatures.length ? h("Collapsible", {label: fill(T.temperatures, {n: temperatures.length})}, h("Column", {gap: 5, paddingTop: 5}, temperatures.slice(0, 24).map(s => row(s.sensorKey || T.sensor, temperature(s.temperature))))) : null));
+      return cards.length ? cards : [text(T.noHardware, {fontSize: 11.5, textColor: C.muted, paddingX: 3})];
+    }
+
+    const tokyo = {accent: "#7aa2f7", muted: "#7b819e", selected: "#7aa2f72e"};
+    const themed = {accent: "accent", muted: "textMuted", selected: "selection"};
+    let C = tokyo;
+    function panel(env) {
+      const key = JSON.stringify(panelEnv(env));
+      if (!panelVisible() && (hasExpanded || outputs) && panelCache && key === panelKey) return panelCache;
+      const tree = buildPanel(env);
+      if (hasExpanded || outputs) { panelCache = tree; panelKey = key; }
+      return tree;
+    }
+    function buildPanel(env) {
+      const theme = (env.inputs || {}).theme || "system";
+      C = theme === "tokyo-night" ? tokyo : themed;
+      const wide = (env.viewport?.width || 370) >= 1000;
+      const view = ui.view === "processes" ? [processTable()] : ui.view === "hardware" ? hardwareCards() : [overview(env)];
+      const body = h("Scroll", {key: "monitor-content", grow: 1, minWidth: 0, minHeight: 0, fillHeight: true},
+        h("Column", {fillWidth: true, minWidth: 0, paddingX: 15, paddingY: 10, gap: 12},
+          h("Row", {fillWidth: true, gap: 8, alignItems: "center"}, text(T.title, {fontSize: 13, fontWeight: 600}), h("Spacer"),
+            valid(state.uptime) ? text(fill(T.uptime, {time: duration(state.uptime)}), {fontSize: 11.5, textColor: C.muted, fontFeatures: "tnum"}) : null),
+          tiles(),
+          h("Segmented", {key: "monitor-views", fillWidth: true, value: ui.view, onChange: setView,
+            items: [{label: T.overview, value: "overview"}, {label: T.processes, value: "processes"}, {label: T.hardware, value: "hardware"}]}),
+          view,
+          state.errors ? text(T.unavailable, {fontSize: 11.5, textColor: C.muted, paddingX: 3}) : null));
+      return h("Themed", {preferredWidth: 370, fillWidth: true, fillHeight: true, clip: true, ...(theme === "system" ? {} : {theme})},
+        h("Column", {safeArea: true, fillWidth: true, fillHeight: true, clip: true, fontSize: 13, textColor: "text"},
+          h("Row", {grow: 1, minHeight: 0, fillWidth: true, fillHeight: true}, body,
+            wide && ui.inspect ? h("Box", {width: 1, fillHeight: true, background: "border"}) : null, wide && ui.inspect ? inspector(env, true) : null),
+          action.error && !ui.inspect ? text(action.error, {fontSize: 11.5, textColor: C.muted, paddingX: 15, paddingY: 8}) : null,
+          !wide && ui.inspect ? h("Column", {key: "monitor-sheet", absolute: true, left: 0, top: 0, right: 0, bottom: 0, background: "#00000020", justify: "end"},
+            h("Box", {grow: 1, fillWidth: true, onClick: () => { ui.inspect = false; publish(); }}),
+            h("Column", {height: Math.min(420, (env.viewport?.height || 740) - 64), fillWidth: true}, h("Box", {height: 1, fillWidth: true, background: "border"}), inspector(env, false))) : null));
+    }
+
+    // Widgets
+    const widgetRing = (value, size) => h("Chart", {type: "pie", width: size, height: size, innerRadius: 0.72,
+      data: [{value: valid(value) ? Math.min(100, value) : 0, color: "accent"}, {value: valid(value) ? Math.max(0, 100 - value) : 100, color: "#8080803d"}]});
+    function widgetMetric(label, value, history, height = 30, tone = "secondary") {
+      return h("Column", {gap: 3}, text(label, {fontSize: 11, color: tone}),
+        text(value, {fontSize: 25, fontWeight: 600}), history ? chart(history, height, true) : null);
+    }
+    function widgetGauge(label, value, size) {
+      return h("Row", {gap: 8, alignItems: "center"}, widgetRing(value, size),
+        h("Column", {gap: 0}, text(pct(value), {fontSize: 18, fontWeight: 650}), text(label, {fontSize: 11, color: "secondary"})));
+    }
+    function widget(family) {
+      const small = family === "small", large = family === "large", windows = $metrix.platform === "windows";
+      const plotHeight = windows ? (large ? 95 : 48) : (large ? 60 : 40);
+      const network = h("Row", {gap: 8}, text("↓ " + speed(published.down), {fontSize: small ? 11 : 12}), h("Spacer"), text("↑ " + speed(published.up), {fontSize: small ? 11 : 12}));
+      const title = h("Row", {gap: 6}, text(T.title, {fontSize: 12, fontWeight: 600}),
+        !small ? h("Spacer") : null, !small && networkLabel() ? text(networkLabel(), {fontSize: 10, color: "secondary"}) : null);
+      if (small) return h("Column", {gap: 6}, title,
+        widgetGauge(T.cpu, published.cpu, windows ? 30 : 34), widgetGauge(T.memory, memoryPercent(), windows ? 30 : 34), network);
+      const detailRow = (label, value, valueProps = {fontSize: 12}, labelProps = {fontSize: 11, color: "secondary"}) =>
+        h("Row", {gap: 8}, text(label, labelProps), h("Spacer"), text(value, valueProps));
+      const details = () => {
+        const rows = [h("Divider"), detailRow(T.storage, fill(T.storageFree, {free: bytes(published.disk?.free), total: bytes(published.disk?.total)}))];
+        if (published.battery) rows.push(detailRow(published.battery.charging ? T.batteryCharging : T.battery, pct(published.battery.level * 100), {fontSize: 14, fontWeight: 600}));
+        if (large) rows.push(...published.devices.filter(d => valid(d.batteryLevel)).slice(0, 3).map(d => detailRow(d.name || T.device, pct(d.batteryLevel * 100), {fontSize: 12}, {fontSize: 11})));
+        const gpu = gpuPercent();
+        if (valid(gpu)) rows.push(detailRow(T.gpu, pct(gpu)));
+        rows.push(text(fill(T.uptime, {time: duration(published.uptime)}), {fontSize: 10, color: "secondary"}));
+        return rows;
+      };
+      // Large cards plot CPU and memory together in the height the details leave.
+      if (large && !windows) {
+        const cpu = published.cpu, memory = memoryPercent();
+        const lines = [{name: T.cpu, color: "accent", points: chartPoints("cpu")}, {name: T.memory, color: "success", points: chartPoints("memory")}]
+          .filter(line => line.points.length > 1);
+        const trend = lines.length
+          ? h("Chart", {type: "line", yDomain: [0, 100], strokeWidth: 1.5, series: lines})
+          : h("Column", {gap: 8}, h("Progress", {value: valid(cpu) ? cpu / 100 : 0, color: "accent"}),
+            h("Progress", {value: valid(memory) ? memory / 100 : 0, color: "success"}), h("Spacer"));
+        return h("Column", {gap: 6}, title,
+          h("Grid", {columns: 2, gap: 14}, widgetMetric(T.cpu, pct(cpu), null, 0, "accent"), widgetMetric(T.memory, pct(memory), null, 0, "success")),
+          trend, network, chart("network", 34, true), ...details(), published.errors ? text(T.unavailable, {fontSize: 10, color: "secondary"}) : null);
+      }
+      const content = [title, h("Grid", {columns: 2, gap: 14}, widgetMetric(T.cpu, pct(published.cpu), "cpu", plotHeight),
+        widgetMetric(T.memory, pct(memoryPercent()), "memory", plotHeight)), network];
+      if (large || windows) {
+        if (large) content.push(chart("network", 84, true));
+        content.push(...details());
+      }
+      if (published.errors) content.push(text(T.unavailable, {fontSize: 10, color: "secondary"}));
+      return h("Column", {gap: 6}, content);
+    }
+    // Menu bar glyphs from Remix Icon (https://remixicon.com).
+    const trayGlyphs = {
+      cpu: ICON.cpu,
+      memory: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M3 7H21V17H19V15H17V17H15V15H13V17H11V15H9V17H7V15H5V17H3V7ZM2 5C1.44772 5 1 5.44772 1 6V18C1 18.5523 1.44772 19 2 19H22C22.5523 19 23 18.5523 23 18V6C23 5.44772 22.5523 5 22 5H2ZM11 9H5V12H11V9ZM13 9H19V12H13V9Z"/></svg>',
+      disk: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5 14H19V4H5V14ZM5 16V20H19V16H5ZM4 2H20C20.5523 2 21 2.44772 21 3V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V3C3 2.44772 3.44772 2 4 2ZM15 17H17V19H15V17Z"/></svg>',
+      network: '<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M11.0001 14V11H13.0001V14H18.0001C18.5524 14 19.0001 14.4477 19.0001 15V21C19.0001 21.5523 18.5524 22 18.0001 22H6.00015C5.44786 22 5.00015 21.5523 5.00015 21V15C5.00015 14.4477 5.44786 14 6.00015 14H11.0001ZM2.51074 8.83686C3.83432 4.86424 7.58275 2 12.0001 2C16.4176 2 20.166 4.86424 21.4896 8.83686L19.5917 9.46949C18.5328 6.29139 15.5341 4 12.0001 4C8.46623 4 5.46749 6.29139 4.40862 9.46949L2.51074 8.83686ZM6.3065 10.1021C7.10065 7.71854 9.34971 6 12.0001 6C14.6506 6 16.8996 7.71854 17.6938 10.1021L15.7959 10.7347C15.2665 9.1457 13.7671 8 12.0001 8C10.2332 8 8.73382 9.1457 8.20439 10.7347L6.3065 10.1021ZM7.00015 16V20H17.0001V16H7.00015Z"/></svg>',
+    };
+    const trayFallbackIcons = Object.fromEntries(Object.entries(trayGlyphs)
+      .map(([metric, svg]) => [metric, "data:image/svg+xml," + encodeURIComponent(svg)]));
+    // Each pose shares a silhouette and changes the tail, foot placement and body height.
+    const catFrames = [
+      [0, "M8 13C5 12 5 7 2 8", "M10 15l-1 4h-2m10-4 1 4h2m-8-4 1 3m3-3-1 3"],
+      [1, "M8 13C5 13 4 9 2 9", "M10 15l2 3-2 2m7-5-3 3h-2m0-3-2 3m6-3 3 3"],
+      [0, "M8 13C5 12 4 10 2 10", "M10 15l4 2-1 2m4-4 4 2h1m-10-2-2 3m6-3-2 3"],
+      [-1, "M8 13C5 13 4 11 2 11", "M10 15l-4 2H4m13-2 4 3h1m-10-3-3 2m7-2 3 2"],
+      [-1, "M8 13C5 12 4 9 2 9", "M10 15l-3 3H5m12-3-1 4h2m-6-4-1 2m5-2 4 2"],
+      [0, "M8 13C4 12 5 7 2 8", "M10 15l-3 3H5m12-3-3 4h2m-4-4-2 3m6-3 2 2"]
+    ].map(([y, tail, legs]) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="translate(0 ${y})" fill="currentColor">
+      <ellipse cx="12.5" cy="13.4" rx="6.3" ry="3.5"/><path d="M15.5 12l.4-6 2.7 1.9 2.5-2 .4 4.1 1.3 1.7-1.8 2.4-4.1 1.1z"/>
+      <path d="${tail} ${legs}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></svg>`);
+    const trayOutput = computed(() => {
+      const mode = trayMode(), error = published.errors ? T.unavailable : "";
+      if (mode === "cat") {
+        const cpu = published.cpu;
+        const intervalMS = valid(cpu) ? 240 - Math.round(Math.min(cpu, 100) * 1.6) : 0;
+        return {tooltip: T.cpu + " " + pct(cpu), error, iconAnimation: {frames: catFrames, intervalMS}};
+      }
+      const metric = metricInput(), network = metric === "network";
+      const title = network ? "↓ " + speed(published.down) : pct(metric === "memory" ? memoryPercent() : metric === "disk" ? diskPercent(published.disk) : published.cpu);
+      const tray = {title, icon: trayFallbackIcons[metric], tooltip: network ? T.title : T[metric] + " " + title, error};
+      const icon = !network && trayContentIcons() ? h("Icon", {svg: trayGlyphs[metric], width: 16, height: 16, fontSize: 16}) : null;
+      if (mode !== "rich" && !icon) return tray;
+      const history = mode === "rich" && metric !== "disk" ? historySignal(metric)() : null;
+      const trend = history?.length > 1 ? h("Chart", {type: "line", width: 38, height: 20, series: [{name: metric, points: chartPoints(metric)}]}) : null;
+      const reading = network
+        ? h("Column", {height: 22, justify: "space-between"},
+            h("Text", {text: "↑ " + speed(published.up), fontSize: 9.5, fontWeight: 500}),
+            h("Text", {text: title, fontSize: 9.5, fontWeight: 500}))
+        : h("Text", {text: title, fontSize: 12, fontWeight: 500});
+      const width = network ? 108 : (icon ? 55 : 36) + (history ? 42 : 0);
+      tray.content = h("Row", {width, height: 22, gap: network ? 0 : 4, alignItems: "center", justify: network ? "space-between" : "start"}, icon, reading, trend);
+      return tray;
+    });
+    // The island is black in both appearances, so it uses the system text colors rather than the panel theme.
+    function notchRow(label, value, name) {
+      const points = historySignal(name)();
+      return h("Row", {gap: 10, alignItems: "center", fillWidth: true, height: 30},
+        text(label, {fontSize: 12, textColor: "textMuted", width: 64, singleLine: true}),
+        text(value, {fontSize: 13, fontWeight: 600, fontFeatures: "tnum", width: 86, singleLine: true}),
+        points.length > 1 ? h("Chart", {type: "area", height: 24, grow: 1, axes: false, grid: false, hover: false, appear: false, strokeWidth: 1,
+          yDomain: [0, scaleOf(name)], series: [{name, color: "accent", points: chartPoints(name)}]}) : h("Box", {grow: 1}));
+    }
+    const notchOutput = computed(() => {
+      const mode = notchMode(), cpu = published.cpu;
+      const compact = {leading: h("Icon", {svg: ICON.cpu, width: 16, height: 16, fontSize: 16, textColor: "text"}),
+        trailing: text(pct(cpu), {fontSize: 12, fontWeight: 650, fontFeatures: "tnum", textColor: valid(cpu) && cpu >= 90 ? "danger" : "text"})};
+      if (mode !== "expanded") return {compact, minimal: compact.leading};
+      const disk = diskPercent(published.disk);
+      return {compact, minimal: compact.leading,
+        expanded: h("Column", {gap: 2, padding: [8, 12], fillWidth: true},
+          notchRow(T.cpu, pct(cpu), "cpu"), notchRow(T.memory, pct(memoryPercent()), "memory"),
+          notchRow(T.network, "↓ " + speed(published.down), "network"),
+          h("Row", {gap: 10, alignItems: "center", fillWidth: true, height: 30},
+            text(T.disk, {fontSize: 12, textColor: "textMuted", width: 64}), text(pct(disk), {fontSize: 13, fontWeight: 600, fontFeatures: "tnum", width: 86}),
+            valid(disk) ? h("Progress", {value: disk / 100, height: 4, grow: 1}) : null))};
+    });
+    const panelOutput = computed(() => { panelData(); panelEnvironment(); return panel(currentEnv); });
+    const widgetOutputs = Object.fromEntries(families.map(family => [family, computed(() => widget(family))]));
+    export default {
+      scheduled(env) { if (env.reason === "manual") for (const key of Object.keys(due)) due[key] = 0; run(env); },
+      async event(name, payload) {
+        if (name === "outputs") {
+          syncDemand(payload);
+          if (!panelVisible()) resetHiddenPanel();
+          publish(true); subscribeOutputs(); run(currentEnv); $metrix.invalidate(); return;
+        }
+        if (name !== "lifecycle") return;
+        if (payload?.type === "expand") { if (!expanded) { expanded = hasExpanded = true; panelCache = null; generation++; due.details = due.selected = 0; } run(currentEnv); }
+        if (payload?.type === "collapse") { if (ui.selected) panelCache = null; expanded = false; resetHiddenPanel(); syncDemand(); publish(); subscribeOutputs(); }
+      },
+      render(env) {
+        const display = trayDisplay(), metric = trayMetric();
+        currentEnv = env; syncInputs(env);
+        const changed = syncDemand(); publish(); subscribeOutputs();
+        if (lastClock && (changed || trayDisplay() !== display || trayMetric() !== metric)) run(env);
+        return {tray: !outputs || outputs.tray ? trayOutput() : undefined,
+          widget: Object.fromEntries(widgetFamilies().map(family => [family, widgetOutputs[family]()])), panel: panelOutput(),
+          notch: outputs?.notch ? notchOutput() : undefined};
+      }
+    };
+  ]]></script>
+</bar>

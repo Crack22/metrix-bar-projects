@@ -38,16 +38,17 @@
       "name": "System Monitor",
       "title": "System Monitor",
       "source_id": "system-monitor",
-      "version": "2.1.2",
+      "version": "2.1.2+local.1",
       "license": "AGPL-3.0-only",
-      "sha256": "3f49532c3e63ade5aa877c9d881f20c134c42144fa0e6c9a907c723cb9bd6fd7",
-      "bytes": 96868,
-      "source_type": "official-catalog-exact",
-      "official_exact_match": true,
+      "sha256": "a3aa9b8d5d2699d2da74112c2d8acd054ab61a60eb60a59f1d8d39b6c3f9d298",
+      "bytes": 98151,
+      "source_type": "custom-derived-from-official",
+      "official_exact_match": false,
       "license_review": "declared-in-source",
       "export_status": "source-exported",
       "path": "installed/system-monitor/system-monitor.bar",
-      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+      "security": "Source-only optional fan compatibility patch; no credentials, settings or runtime measurements exported.",
+      "upstream_version": "2.1.2"
     },
     {
       "name": "Email",
@@ -214,6 +215,32 @@
         "Historical source fragments observed; no completed installable dashboard claimed.",
         "Do not read or interrupt the ongoing development session."
       ]
+    },
+    {
+      "id": "system-monitor",
+      "status": "repaired-source-and-tests",
+      "source_id": "system-monitor",
+      "version": "2.1.2+local.1",
+      "path": "projects/system-monitor",
+      "license": "AGPL-3.0-only",
+      "upstream_version": "2.1.2",
+      "offline_tests": [
+        {
+          "command": "python3 build.py",
+          "passed": true,
+          "exit_code": 0
+        },
+        {
+          "command": "node test.js",
+          "passed": true,
+          "exit_code": 0
+        }
+      ],
+      "notes": [
+        "Handle only the exact missing SMC fan-key error as an optional unavailable reading.",
+        "Real failures remain visible; unknown RPM stays null.",
+        "Source-only archive; no inputs, host snapshots, deployment results or secrets."
+      ]
     }
   ],
   "excluded_file_classes": [
@@ -237,5 +264,6 @@
       "local-ports",
       "calendar"
     ]
-  }
+  },
+  "updated_at": "2026-11-28T19:10:00+08:00"
 }
