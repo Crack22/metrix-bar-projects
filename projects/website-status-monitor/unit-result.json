@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "tests": [
+    "empty-neutral-and-no-network",
+    "500-keeps-results-without-dashboard-error",
+    "403-keeps-results-without-dashboard-error",
+    "429-keeps-results-without-dashboard-error",
+    "network-keeps-results-without-dashboard-error",
+    "timeout-keeps-results-without-dashboard-error",
+    "200-keeps-results-without-dashboard-error",
+    "internal-worker-failure-still-reported"
+  ]
+}

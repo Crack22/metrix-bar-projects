@@ -1,0 +1,703 @@
+<bar protocol-version="0" min-app-version="0.3.0" version="2.1.2" widget="true" notch="true" id="email" title="Email" category="productivity"
+     description="Unread mail, verification codes and new-message alerts from your Metrix.Bar inboxes." license="AGPL-3.0-only"
+     homepage="https://metrix.bar/" icon="envelope" refresh="5m" material="glass">
+  <locale lang="zh-Hans" title="邮件" description="查看 Metrix.Bar 收件箱中的未读邮件、验证码与新邮件提醒。" />
+  <locale lang="zh-Hant" title="郵件" description="查看 Metrix.Bar 收件匣中的未讀郵件、驗證碼與新郵件提醒。" />
+  <locale lang="ja" title="メール" description="Metrix.Bar 受信箱の未読メール、確認コード、新着通知を確認できます。" />
+  <locale lang="ko" title="이메일" description="Metrix.Bar 받은편지함의 읽지 않은 메일, 인증 코드 및 새 메시지 알림을 확인합니다." />
+  <permissions>
+    <inbox access="manage" />
+    <network origin="https://gravatar.webp.se" />
+  </permissions>
+  <inputs>
+    <input name="notify" type="bool" label="Notify about new email" default="true">
+      <locale lang="zh-Hans" label="新邮件通知" />
+      <locale lang="zh-Hant" label="新郵件通知" />
+      <locale lang="ja" label="新着メールを通知" />
+      <locale lang="ko" label="새 이메일 알림" />
+    </input>
+    <input name="senderAvatar" type="bool" label="Show Gravatar sender avatars" default="false"
+           help="On supported macOS builds, sends a hash of the sender’s email address to WebP Cloud to look up their Gravatar.">
+      <locale lang="zh-Hans" label="显示 Gravatar 发件人头像" help="在支持的 macOS 版本中，将发件人邮箱地址的哈希发送给 WebP Cloud 查询 Gravatar 头像。" />
+      <locale lang="zh-Hant" label="顯示 Gravatar 寄件人頭像" help="在支援的 macOS 版本中，將寄件人電子郵件地址的雜湊傳送給 WebP Cloud 查詢 Gravatar 頭像。" />
+      <locale lang="ja" label="差出人の Gravatar を表示" help="対応する macOS ビルドで、差出人のメールアドレスのハッシュを WebP Cloud に送信して Gravatar を取得します。" />
+      <locale lang="ko" label="보낸 사람의 Gravatar 표시" help="지원되는 macOS 빌드에서 보낸 사람의 이메일 주소 해시를 WebP Cloud로 보내 Gravatar를 조회합니다." />
+    </input>
+    <input name="notchActivity" type="bool" label="Show new email in the notch" default="true"
+           help="Briefly bring Email forward in the notch when a message arrives.">
+      <locale lang="zh-Hans" label="在刘海中显示新邮件" help="收到邮件时，在刘海中短暂优先显示邮件。" />
+      <locale lang="zh-Hant" label="在瀏海中顯示新郵件" help="收到郵件時，在瀏海中短暫優先顯示郵件。" />
+      <locale lang="ja" label="新着メールをノッチに表示" help="メールが届いたとき、ノッチでメールを一時的に前面に表示します。" />
+      <locale lang="ko" label="노치에 새 이메일 표시" help="메일이 도착하면 노치에서 이메일을 잠시 앞에 표시합니다." />
+    </input>
+  </inputs>
+  <docs><![CDATA[Email reads the inboxes you bind in this dashboard’s settings. Create inboxes on the Inbox page (requires Plus); each one has its own address and webhook. Open a message to read it, copy a verification code or delete it.]]>
+    <locale lang="zh-Hans"><![CDATA[邮件看板会读取你在此看板设置中绑定的收件箱。请在“收件箱”页面创建收件箱（需要 Plus），每个收件箱都有独立的邮箱地址和 Webhook。点开邮件即可阅读正文、复制验证码或删除邮件。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[郵件看板會讀取你在此看板設定中綁定的收件匣。請在「收件匣」頁面新增收件匣（需要 Plus），每個收件匣都有獨立的電子郵件地址和 Webhook。點開郵件即可閱讀內容、拷貝驗證碼或刪除郵件。]]></locale>
+    <locale lang="ja"><![CDATA[メールは、このダッシュボードの設定で紐付けた受信箱を読み取ります。受信箱ページで受信箱を作成してください（Plus が必要です）。各受信箱には専用のメールアドレスと Webhook があります。メールを開いて本文を読んだり、確認コードをコピーしたり、削除したりできます。]]></locale>
+    <locale lang="ko"><![CDATA[이메일은 이 대시보드 설정에서 연결한 받은편지함을 읽습니다. 받은편지함 페이지에서 받은편지함을 만드세요(Plus 필요). 각 받은편지함에는 고유한 이메일 주소와 Webhook이 있습니다. 메시지를 열어 내용을 읽고, 인증 코드를 복사하거나 삭제할 수 있습니다.]]></locale>
+  </docs>
+  <script apis="notification localStorage clipboard crypto"><![CDATA[
+const h = (type, props, ...children) =>
+  ({type, props: props || {}, children: children.flat().filter((c) => c != null && c !== false)});
+
+const STRINGS = {
+  en: {
+    minutesAgo: "{n}m", hoursAgo: "{n}h", daysAgo: "{n}d", title: "Email", unread: "Unread", allInboxes: "All inboxes", search: "Search", markAllRead: "Mark all as read",
+    markRead: "Mark as read", markUnread: "Mark as unread", refresh: "Refresh", back: "Back", delete: "Delete",
+    cancel: "Cancel", deleteTitle: "Delete this message?", deleteMessage: "It is removed from the inbox for good.",
+    copySender: "Copy sender", copyCode: "Copy", code: "Verification code", copied: "Copied", copyFailed: "Couldn’t copy",
+    loadOlder: "Load older messages", noSubject: "(No subject)", attachments: "Attachments", links: "Links",
+    noMail: "No email yet", noMailHint: "Messages sent to {address} appear here.", noMatches: "No messages match.",
+    plus: "Inbox requires Metrix.Bar Plus.", plusHint: "Activate Plus in Settings › Account.",
+    setup: "No inbox selected", setupHint: "Bind an inbox in this dashboard’s settings, or create one on the Inbox page.",
+    failed: "Couldn’t load email.", partial: "Some inboxes couldn’t be loaded.", paused: "{name} is paused and won’t receive new email.",
+    loading: "Loading…", openFailed: "Couldn’t reach the Inbox server to open this message.", deleteFailed: "Couldn’t delete the message.",
+    now: "now", newMail: "New email", truncated: "This message is too long to show in full.",
+  },
+  "zh-Hans": {
+    minutesAgo: "{n}分钟", hoursAgo: "{n}小时", daysAgo: "{n}天", title: "邮件", unread: "未读", allInboxes: "全部收件箱", search: "搜索", markAllRead: "全部标为已读",
+    markRead: "标为已读", markUnread: "标为未读", refresh: "刷新", back: "返回", delete: "删除",
+    cancel: "取消", deleteTitle: "删除这封邮件？", deleteMessage: "邮件将从收件箱中永久删除。",
+    copySender: "复制发件人", copyCode: "复制", code: "验证码", copied: "已复制", copyFailed: "无法复制",
+    loadOlder: "加载更早的邮件", noSubject: "（无主题）", attachments: "附件", links: "链接",
+    noMail: "还没有邮件", noMailHint: "发送到 {address} 的邮件会显示在这里。", noMatches: "没有匹配的邮件。",
+    plus: "收件箱需要 Metrix.Bar Plus。", plusHint: "请在设置 › 账户中激活 Plus。",
+    setup: "未选择收件箱", setupHint: "在此看板的设置中绑定收件箱，或在收件箱页面新建一个。",
+    failed: "无法加载邮件。", partial: "部分收件箱无法加载。", paused: "{name} 已暂停，不会收到新邮件。",
+    loading: "正在加载…", openFailed: "无法连接收件箱服务器，暂时打不开这封邮件。", deleteFailed: "无法删除这封邮件。",
+    now: "刚刚", newMail: "新邮件", truncated: "邮件过长，无法完整显示。",
+  },
+  "zh-Hant": {
+    minutesAgo: "{n}分鐘", hoursAgo: "{n}小時", daysAgo: "{n}天", title: "郵件", unread: "未讀", allInboxes: "全部收件匣", search: "搜尋", markAllRead: "全部標示為已讀",
+    markRead: "標示為已讀", markUnread: "標示為未讀", refresh: "重新整理", back: "返回", delete: "刪除",
+    cancel: "取消", deleteTitle: "刪除這封郵件？", deleteMessage: "郵件將從收件匣中永久刪除。",
+    copySender: "拷貝寄件人", copyCode: "拷貝", code: "驗證碼", copied: "已拷貝", copyFailed: "無法拷貝",
+    loadOlder: "載入更早的郵件", noSubject: "（無主旨）", attachments: "附件", links: "連結",
+    noMail: "還沒有郵件", noMailHint: "寄到 {address} 的郵件會顯示在這裡。", noMatches: "沒有符合的郵件。",
+    plus: "收件匣需要 Metrix.Bar Plus。", plusHint: "請在設定 › 帳號中啟用 Plus。",
+    setup: "未選擇收件匣", setupHint: "在此看板的設定中綁定收件匣，或在收件匣頁面新增一個。",
+    failed: "無法載入郵件。", partial: "部分收件匣無法載入。", paused: "{name} 已暫停，不會收到新郵件。",
+    loading: "正在載入…", openFailed: "無法連線收件匣伺服器，暫時打不開這封郵件。", deleteFailed: "無法刪除這封郵件。",
+    now: "剛剛", newMail: "新郵件", truncated: "郵件過長，無法完整顯示。",
+  },
+  ja: {
+    minutesAgo: "{n}分", hoursAgo: "{n}時間", daysAgo: "{n}日", title: "メール", unread: "未読", allInboxes: "すべての受信箱", search: "検索", markAllRead: "すべて既読にする",
+    markRead: "既読にする", markUnread: "未読にする", refresh: "更新", back: "戻る", delete: "削除",
+    cancel: "キャンセル", deleteTitle: "このメールを削除しますか？", deleteMessage: "受信箱から完全に削除されます。",
+    copySender: "差出人をコピー", copyCode: "コピー", code: "確認コード", copied: "コピーしました", copyFailed: "コピーできませんでした",
+    loadOlder: "以前のメールを読み込む", noSubject: "（件名なし）", attachments: "添付ファイル", links: "リンク",
+    noMail: "まだメールはありません", noMailHint: "{address} 宛てのメールがここに表示されます。", noMatches: "一致するメールはありません。",
+    plus: "受信箱には Metrix.Bar Plus が必要です。", plusHint: "設定 › アカウントで Plus を有効にしてください。",
+    setup: "受信箱が選択されていません", setupHint: "このダッシュボードの設定で受信箱を紐付けるか、受信箱ページで作成してください。",
+    failed: "メールを読み込めませんでした。", partial: "一部の受信箱を読み込めませんでした。", paused: "{name} は一時停止中のため、新しいメールを受信しません。",
+    loading: "読み込み中…", openFailed: "受信箱サーバーに接続できないため、このメールを開けません。", deleteFailed: "メールを削除できませんでした。",
+    now: "今", newMail: "新着メール", truncated: "メールが長すぎるため、すべては表示できません。",
+  },
+  ko: {
+    minutesAgo: "{n}분", hoursAgo: "{n}시간", daysAgo: "{n}일", title: "이메일", unread: "읽지 않음", allInboxes: "모든 받은편지함", search: "검색", markAllRead: "모두 읽음으로 표시",
+    markRead: "읽음으로 표시", markUnread: "읽지 않음으로 표시", refresh: "새로 고침", back: "뒤로", delete: "삭제",
+    cancel: "취소", deleteTitle: "이 메일을 삭제할까요?", deleteMessage: "받은편지함에서 영구적으로 삭제됩니다.",
+    copySender: "보낸 사람 복사", copyCode: "복사", code: "인증 코드", copied: "복사됨", copyFailed: "복사할 수 없습니다",
+    loadOlder: "이전 메일 불러오기", noSubject: "(제목 없음)", attachments: "첨부 파일", links: "링크",
+    noMail: "아직 이메일이 없습니다", noMailHint: "{address}(으)로 보낸 메일이 여기에 표시됩니다.", noMatches: "일치하는 메일이 없습니다.",
+    plus: "받은편지함에는 Metrix.Bar Plus가 필요합니다.", plusHint: "설정 › 계정에서 Plus를 활성화하세요.",
+    setup: "선택한 받은편지함 없음", setupHint: "이 대시보드 설정에서 받은편지함을 연결하거나 받은편지함 페이지에서 새로 만드세요.",
+    failed: "이메일을 불러올 수 없습니다.", partial: "일부 받은편지함을 불러올 수 없습니다.", paused: "{name}이(가) 일시 정지되어 새 이메일을 받지 않습니다.",
+    loading: "불러오는 중…", openFailed: "받은편지함 서버에 연결할 수 없어 이 메일을 열 수 없습니다.", deleteFailed: "메일을 삭제할 수 없습니다.",
+    now: "방금", newMail: "새 이메일", truncated: "메일이 너무 길어 전체를 표시할 수 없습니다.",
+  },
+};
+function language() {
+  for (const tag of navigator.languages || []) {
+    const lower = tag.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+    if (lower.startsWith("zh")) return "zh-Hans";
+    for (const code of ["ja", "ko", "en"]) if (lower.startsWith(code)) return code;
+  }
+  return "en";
+}
+const T = STRINGS[language()];
+const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+
+// Read state lives in the dashboard: a message is read when its sequence is
+// at or below `base` and not listed in `unread`, or listed in `read`; `top`
+// is the newest message already announced.
+const STORE_KEY = "email.read.v2";
+const READ_LIMIT = 500;
+const PAGE = 30;
+let store = loadStore();
+function loadStore() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (value && typeof value.boxes === "object") return value;
+  } catch {}
+  return {boxes: {}};
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+}
+
+let inputs = {};
+let status = "loading";
+let boxes = [];
+const mailboxes = new Map();
+let canRemove = false;
+let filter = "all", query = "";
+let selected = null, deleteTarget = null;
+let refreshGen = 0, loadingOlder = false;
+let toast = "", toastTimer = null;
+let activity, notifiedMessage;
+
+// Message bodies and deletions reach the Inbox server. Give up before the
+// host's 15-second handler budget so a slow network fails one message, not
+// the whole dashboard.
+const NETWORK_BUDGET = 10000;
+function within(promise) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timeout")), NETWORK_BUDGET);
+  })]).finally(() => clearTimeout(timer));
+}
+function say(message) {
+  toast = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast = ""; $metrix.invalidate(); }, 2500);
+}
+const key = (m) => m.inbox_id + ":" + m.seq;
+const entry = (id) => store.boxes[id];
+function unread(m) {
+  const e = entry(m.inbox_id);
+  if (!e) return false;
+  return m.seq > e.base ? !e.read.includes(m.seq) : e.unread.includes(m.seq);
+}
+function setRead(m, read) {
+  const e = entry(m.inbox_id);
+  if (!e || unread(m) === !read) return;
+  const list = m.seq > e.base ? e.read : e.unread;
+  if (read === (m.seq > e.base)) list.push(m.seq);
+  else list.splice(list.indexOf(m.seq), 1);
+  // Bound the stored exceptions; the oldest ones fold into the baseline.
+  e.read.sort((a, b) => a - b);
+  while (e.read.length > READ_LIMIT) e.base = Math.max(e.base, e.read.shift());
+  e.unread = e.unread.filter((seq) => seq <= e.base).slice(-READ_LIMIT);
+  saveStore();
+}
+function markAllRead() {
+  for (const box of boxes) {
+    const e = entry(box.id);
+    if (e) { e.base = e.top; e.read = []; e.unread = []; }
+  }
+  saveStore();
+}
+const newestFirst = (a, b) => b.received_at - a.received_at || a.inbox_id.localeCompare(b.inbox_id) || b.seq - a.seq;
+function messages() {
+  return [...mailboxes.values()].flatMap((box) => box.messages).filter((m) => m.source === "email").sort(newestFirst);
+}
+function visible(mail) {
+  const q = query.trim().toLowerCase();
+  return mail.filter((m) => (filter === "all" || m.inbox_id === filter) &&
+    (!q || (m.subject || "").toLowerCase().includes(q) || (m.sender || "").toLowerCase().includes(q)));
+}
+const boxName = (id) => boxes.find((b) => b.id === id)?.name || id;
+
+function reset(next) {
+  refreshGen++;
+  status = next;
+  boxes = [];
+  mailboxes.clear();
+  selected = null;
+  deleteTarget = null;
+  activity = undefined;
+  notifiedMessage = undefined;
+}
+
+async function refreshMailbox(id, mailbox, gen) {
+  const oldest = mailbox.messages.at(-1)?.seq;
+  const loaded = [];
+  // Include the already browsed range and a lookahead for Load older.
+  let end = -1;
+  let limit = Math.min(100, Math.max(PAGE, mailbox.messages.length) + 1);
+  while (true) {
+    const page = await $metrix.inbox.list(id, {limit, before: loaded.at(-1)?.seq});
+    if (gen !== refreshGen) return [];
+    const beyond = oldest === undefined ? 0 : page.findIndex((message) => message.seq < oldest);
+    if (end === -1 && beyond >= 0) end = Math.max(PAGE, loaded.length + beyond);
+    loaded.push(...page);
+    if (page.length < limit || end !== -1 && loaded.length > end) break;
+    limit = 100;
+  }
+  mailbox.hasOlder = end !== -1 && loaded.length > end;
+  mailbox.messages = mailbox.hasOlder ? loaded.slice(0, end) : loaded;
+  const present = new Set(mailbox.messages.map((message) => message.seq));
+  for (const seq of mailbox.details.keys()) {
+    if (!present.has(seq)) mailbox.details.delete(seq);
+  }
+  return track(id, loaded.slice(0, PAGE));
+}
+
+async function refresh(ids) {
+  const gen = ++refreshGen;
+  if ($metrix.subscription?.() === "free") return reset("plus");
+  if (!(await $metrix.caniuse("inbox.boxes"))) {
+    if (gen === refreshGen) reset("setup");
+    return;
+  }
+  if (gen !== refreshGen) return;
+  let nextBoxes;
+  try {
+    nextBoxes = await $metrix.inbox.boxes();
+  } catch {
+    if (gen === refreshGen) status = "failed";
+    return;
+  }
+  if (gen !== refreshGen) return;
+  if (!nextBoxes.length) return reset("setup");
+  const nextCanRemove = await $metrix.caniuse("inbox.remove");
+  if (gen !== refreshGen) return;
+  boxes = nextBoxes;
+  canRemove = nextCanRemove;
+  const bound = new Set(boxes.map((box) => box.id));
+  for (const id of mailboxes.keys()) {
+    if (!bound.has(id)) mailboxes.delete(id);
+  }
+  if (filter !== "all" && !bound.has(filter)) filter = "all";
+  const arrived = [];
+  // The host serves at most two inbox calls at once; load boxes in turn.
+  for (const {id} of boxes) {
+    let mailbox = mailboxes.get(id);
+    if (mailbox && !mailbox.failed && ids && !ids.includes(id)) continue;
+    if (!mailbox) {
+      mailbox = {messages: [], details: new Map(), hasOlder: false, failed: false};
+      mailboxes.set(id, mailbox);
+    }
+    try {
+      arrived.push(...await refreshMailbox(id, mailbox, gen));
+      if (gen !== refreshGen) return;
+      mailbox.failed = false;
+    } catch {
+      if (gen !== refreshGen) return;
+      mailbox.failed = true;
+    }
+  }
+  status = boxes.every(({id}) => mailboxes.get(id).failed) ? "failed" : "ready";
+  const all = messages();
+  if (selected && !all.some((m) => key(m) === selected)) selected = null;
+  if (deleteTarget && !all.some((m) => key(m) === key(deleteTarget))) deleteTarget = null;
+  await announce(arrived);
+}
+// track records the newest message and returns the ones that are new since
+// the last refresh. The first load of an inbox marks its history as read.
+function track(id, latest) {
+  const top = latest.reduce((max, m) => Math.max(max, m.seq), 0);
+  const e = entry(id);
+  if (e && !Array.isArray(e.unread)) e.unread = [];
+  if (!e) {
+    store.boxes[id] = {base: top, read: [], unread: [], top};
+    saveStore();
+    return [];
+  }
+  const arrived = latest.filter((m) => m.seq > e.top && m.source === "email");
+  if (top > e.top) { e.top = top; saveStore(); }
+  return arrived;
+}
+async function notificationSender(raw, name) {
+  if (inputs.senderAvatar !== true || !raw) return;
+  try {
+    if (!(await $metrix.caniuse("notification.sender"))) return;
+    const address = (raw.match(/^[^<]*<([^<>]+)>\s*$/)?.[1] ?? raw).trim().toLowerCase();
+    if (!/^[^\s<>@,;:"]+@[^\s<>@,;:"]+$/.test(address)) return;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
+    const id = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const res = await fetch(`https://gravatar.webp.se/avatar/${id}?s=96&d=404`, {
+      headers: {Accept: "image/png, image/jpeg"}, redirect: "error", signal: AbortSignal.timeout(2000),
+    });
+    const limit = 512 * 1024;
+    if (!res.ok || Number(res.headers.get("content-length")) > limit) {
+      await res.body?.cancel();
+      return;
+    }
+    if (!res.body) return;
+    const reader = res.body.getReader();
+    const avatar = new Uint8Array(limit);
+    let size = 0;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) return {id, name, avatar: avatar.subarray(0, size)};
+      if (size + value.byteLength > limit) {
+        await reader.cancel();
+        return;
+      }
+      avatar.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {}
+}
+async function announce(arrived) {
+  if (!arrived.length) return;
+  const first = arrived.sort(newestFirst)[0];
+  if (inputs.notchActivity !== false) activity = {id: "mail-" + key(first), expiresAt: Date.now() + 8000};
+  if (inputs.notify === false || typeof Notification !== "function") return;
+  const name = sender(first).trim();
+  const batch = arrived.length > 1;
+  const title = batch ? T.newMail + " · " + arrived.length : name || T.newMail;
+  const subject = first.subject || T.noSubject;
+  try {
+    const subtitle = batch && name && await $metrix.caniuse("notification.subtitle") ? name : "";
+    const body = batch && name && !subtitle ? name + "\n" + subject : subject;
+    const sender = await notificationSender(first.sender, name);
+    new Notification(title, {subtitle, body, sender, tag: "email-new"});
+    notifiedMessage = first;
+  } catch {}
+}
+function visibleOlder(id) {
+  return mailboxes.get(id)?.hasOlder && (filter === "all" || filter === id);
+}
+async function loadOlder() {
+  if (loadingOlder) return;
+  loadingOlder = true;
+  const gen = refreshGen;
+  try {
+    for (const {id} of boxes) {
+      if (!visibleOlder(id)) continue;
+      const mailbox = mailboxes.get(id);
+      try {
+        const next = await $metrix.inbox.list(id, {limit: PAGE + 1, before: mailbox.messages.at(-1)?.seq});
+        if (gen !== refreshGen || mailboxes.get(id) !== mailbox) return;
+        const seen = new Set(mailbox.messages.map((message) => message.seq));
+        mailbox.messages.push(...next.slice(0, PAGE).filter((message) => !seen.has(message.seq)));
+        mailbox.hasOlder = next.length > PAGE;
+        mailbox.failed = false;
+      } catch {
+        if (gen !== refreshGen) return;
+        mailbox.failed = true;
+      }
+    }
+  } finally {
+    loadingOlder = false;
+  }
+}
+const messageDetail = (m) => mailboxes.get(m.inbox_id)?.details.get(m.seq);
+async function openMessage(m, showPanel) {
+  const mailbox = mailboxes.get(m.inbox_id);
+  if (!mailbox?.messages.some((message) => message.seq === m.seq)) return;
+  selected = key(m);
+  deleteTarget = null;
+  setRead(m, true);
+  if (showPanel) { try { await within($metrix.panel?.open?.() ?? Promise.resolve()); } catch {} }
+  $metrix.invalidate();
+  const current = mailbox.details.get(m.seq);
+  if (current?.data || current?.loading) return;
+  mailbox.details.set(m.seq, {loading: true});
+  try {
+    const data = await within($metrix.inbox.message(m.inbox_id, m.seq));
+    if (mailboxes.get(m.inbox_id) === mailbox && mailbox.messages.some((message) => message.seq === m.seq)) {
+      mailbox.details.set(m.seq, {data, code: findCode(m.subject || "", data?.text), links: findLinks(data?.text)});
+    }
+  } catch {
+    if (mailboxes.get(m.inbox_id) === mailbox && mailbox.messages.some((message) => message.seq === m.seq)) {
+      mailbox.details.set(m.seq, {error: true});
+    }
+  }
+  $metrix.invalidate();
+}
+async function remove(m) {
+  const mailbox = mailboxes.get(m.inbox_id);
+  if (!mailbox) return;
+  deleteTarget = null;
+  try {
+    await within($metrix.inbox.remove(m.inbox_id, m.seq));
+    mailbox.messages = mailbox.messages.filter((other) => other.seq !== m.seq);
+    mailbox.details.delete(m.seq);
+    if (selected === key(m)) selected = null;
+  } catch {
+    say(T.deleteFailed);
+  }
+  $metrix.invalidate();
+}
+async function copy(value) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({"text/plain": new Blob([value], {type: "text/plain"})})]);
+    say(T.copied);
+  } catch {
+    say(T.copyFailed);
+  }
+  $metrix.invalidate();
+}
+
+// Verification codes: a 4–8 character token with a digit, on a line that
+// names a code, or a bare 4–8 digit number in the subject.
+const CODE_WORDS = /(code|verif|one[- ]time|otp|passcode|pin\b|token|验证码|校验码|動態碼|驗證碼|認証コード|確認コード|인증|코드)/i;
+const CODE = /(?<![\w-])(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{2,8}[A-Z0-9](?![\w-])/i;
+function findCode(subject, text) {
+  for (const line of [subject, ...String(text || "").split("\n").slice(0, 80)]) {
+    if (!CODE_WORDS.test(line)) continue;
+    const digits = line.match(/(?<!\d)\d{4,8}(?!\d)/);
+    if (digits) return digits[0];
+    const token = line.replace(CODE_WORDS, " ").match(CODE);
+    if (token) return token[0];
+  }
+  return subject.match(/(?<!\d)\d{4,8}(?!\d)/)?.[0] || null;
+}
+function findLinks(text) {
+  const seen = new Set();
+  for (const match of String(text || "").matchAll(/https?:\/\/[^\s<>()"']+/g)) {
+    const url = match[0].replace(/[.,;:!?]+$/, "");
+    if (!seen.has(url)) seen.add(url);
+    if (seen.size === 3) break;
+  }
+  return [...seen];
+}
+function sender(m) {
+  const raw = m.sender || "";
+  const named = raw.match(/^\s*"?([^"<]+?)"?\s*<[^>]+>\s*$/);
+  return named ? named[1] : raw;
+}
+function ago(seconds) {
+  const diff = Math.max(0, Date.now() / 1000 - seconds);
+  if (diff < 60) return T.now;
+  if (diff < 3600) return fill(T.minutesAgo, {n: Math.floor(diff / 60)});
+  if (diff < 86400) return fill(T.hoursAgo, {n: Math.floor(diff / 3600)});
+  if (diff < 7 * 86400) return fill(T.daysAgo, {n: Math.floor(diff / 86400)});
+  const date = new Date(seconds * 1000);
+  return (date.getMonth() + 1) + "/" + date.getDate();
+}
+function stamp(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+const size = (bytes) => bytes < 1024 ? bytes + " B" : bytes < 1048576 ? Math.round(bytes / 1024) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
+
+// Panel icons take explicit dimensions and a text color.
+function icon(name, size, color = "text") {
+  return h("Icon", {name, width: size, height: size, fontSize: size, textColor: color, shrink: 0});
+}
+function text(value, {color, ...props} = {}) {
+  return h("Text", {singleLine: true, ellipsis: "…", minWidth: 0, ...(color ? {textColor: color} : {}), ...props}, value);
+}
+// Layout grid: the panel keeps an 8 DIP gutter so row highlights can bleed
+// past the content edge; every section pads 8 more, giving one 16 DIP edge.
+const EDGE = 8;
+function iconButton(id, label, glyph, onClick, {color = "textMuted"} = {}) {
+  return h("ButtonBase", {key: id, label, tooltip: label, width: 28, height: 28, radius: 8, alignItems: "center", justify: "center",
+    shrink: 0, onClick, tw: "hover:bg-surface active:opacity-70"}, icon(glyph, 17, color));
+}
+function notice(title, detail, glyph) {
+  return h("Column", {gap: 8, fillWidth: true, alignItems: "center", paddingY: 36, paddingX: 24},
+    h("Box", {width: 48, height: 48, radius: 24, background: "surface", alignItems: "center", justify: "center"}, icon(glyph, 24, "textMuted")),
+    text(title, {fontWeight: 600, fontSize: 14, singleLine: false, tw: "text-center"}),
+    detail ? text(detail, {color: "textMuted", singleLine: false, fontSize: 12, tw: "text-center leading-[1.45]"}) : null);
+}
+function banner(message, glyph = "mdi:alert-circle-outline") {
+  return h("Row", {gap: 8, alignItems: "center", fillWidth: true, paddingX: 10, paddingY: 7, radius: 8, background: "surface"},
+    icon(glyph, 14, "warning"), text(message, {fontSize: 11.5, color: "textMuted", singleLine: false, grow: 1}));
+}
+function setupState() {
+  if (status === "loading") return notice(T.loading, "", "mdi:email-sync-outline");
+  if (status === "plus") return notice(T.plus, T.plusHint, "mdi:star-four-points-outline");
+  if (status === "setup") return notice(T.setup, T.setupHint, "mdi:inbox-arrow-down-outline");
+  if (status === "failed") return notice(T.failed, "", "mdi:alert-circle-outline");
+  return null;
+}
+function rowMenu(m) {
+  const items = [unread(m)
+    ? {label: T.markRead, onClick: () => setRead(m, true)}
+    : {label: T.markUnread, onClick: () => setRead(m, false)},
+    {label: T.copySender, onClick: () => copy(m.sender || "")}];
+  if (canRemove) items.push({separator: true}, {label: T.delete, onClick: () => { deleteTarget = m; }});
+  return items;
+}
+function row(m, compact) {
+  const fresh = unread(m);
+  const name = sender(m) || m.inbox_id;
+  const meta = boxes.length > 1 && !compact && filter === "all" ? boxName(m.inbox_id) : "";
+  return h("ButtonBase", {key: key(m), label: name + ", " + (m.subject || T.noSubject), fillWidth: true, radius: 10,
+      paddingX: EDGE, paddingY: compact ? 6 : 9, tw: "hover:bg-surface active:opacity-80", onClick: () => openMessage(m, compact),
+      ...(compact ? {} : {contextMenu: rowMenu(m)})},
+    h("Row", {gap: 10, alignItems: "center", fillWidth: true},
+      compact ? null : h("Avatar", {name, width: 32, height: 32, shrink: 0}),
+      h("Column", {gap: 3, grow: 1, minWidth: 0},
+        h("Row", {gap: 6, alignItems: "center", fillWidth: true},
+          fresh ? h("Box", {width: 7, height: 7, radius: 3.5, background: "accent", shrink: 0}) : null,
+          text(name, {fontSize: 13, fontWeight: fresh ? 650 : 500, grow: 1}),
+          text(ago(m.received_at), {color: fresh ? "accent" : "textMuted", fontSize: 11, shrink: 0, tw: "tabular-nums"})),
+        text(m.subject || T.noSubject, {fontSize: 12, color: fresh ? "text" : "textMuted"}),
+        meta ? text(meta, {color: "textMuted", fontSize: 11}) : null)));
+}
+function listView(mail, count) {
+  const list = visible(mail);
+  const paused = boxes.filter((b) => b.paused);
+  const partial = boxes.some(({id}) => mailboxes.get(id)?.failed);
+  const address = boxes.length === 1 ? boxes[0].address : boxes.map((b) => b.address).slice(0, 2).join(", ");
+  const tools = boxes.length > 1 || mail.length > 6;
+  return h("Column", {gap: 10, fillWidth: true},
+    h("Row", {gap: 4, alignItems: "center", fillWidth: true, height: 28, paddingX: EDGE},
+      text(T.title, {fontSize: 15, fontWeight: 650}),
+      count ? h("Badge", {key: "unread", text: String(count), background: "accent", textColor: "accentText"}) : null,
+      h("Spacer"),
+      count ? iconButton("mark-all", T.markAllRead, "mdi:email-check-outline", markAllRead) : null,
+      iconButton("refresh", T.refresh, "mdi:refresh", () => refresh())),
+    tools ? h("Row", {gap: 8, fillWidth: true, alignItems: "center", paddingX: EDGE},
+      boxes.length > 1 ? h("Select", {key: "filter", value: filter, width: 128,
+        items: [{value: "all", label: T.allInboxes}, ...boxes.map((b) => ({value: b.id, label: b.name}))],
+        onChange: (value) => { filter = value; }}) : null,
+      h("SearchField", {key: "query", value: query, placeholder: T.search, grow: 1, onChange: (value) => { query = value; }})) : null,
+    paused.length || partial ? h("Column", {gap: 6, fillWidth: true, paddingX: EDGE},
+      ...paused.map((b) => banner(fill(T.paused, {name: b.name}), "mdi:pause-circle-outline")),
+      partial ? banner(T.partial) : null) : null,
+    mail.length === 0 ? notice(T.noMail, fill(T.noMailHint, {address}), "mdi:email-outline")
+      : list.length === 0 ? notice(T.noMatches, "", "mdi:magnify")
+      : h("Scroll", {maxHeight: 420, fillWidth: true},
+          h("Column", {gap: 1, fillWidth: true}, ...list.map((m) => row(m, false)))),
+    boxes.some(({id}) => visibleOlder(id))
+      ? h("Row", {fillWidth: true, justify: "center", paddingY: 8},
+          h("Button", {key: "older", text: T.loadOlder, onClick: loadOlder})) : null);
+}
+function section(label, ...children) {
+  return h("Column", {gap: 6, fillWidth: true},
+    text(label, {color: "textMuted", fontSize: 11, fontWeight: 600}), ...children);
+}
+function detailView(m) {
+  const detail = messageDetail(m) || {loading: true};
+  const data = detail.data;
+  const code = data ? detail.code : findCode(m.subject || "", "");
+  const links = detail.links || [];
+  const from = data?.from?.[0];
+  const name = from?.name || sender(m);
+  return h("Column", {gap: 14, fillWidth: true, paddingX: EDGE, autoFocus: true, shortcuts: {"Escape": () => { selected = null; }}},
+    h("Row", {gap: 4, alignItems: "center", fillWidth: true, height: 28},
+      h("ButtonBase", {key: "back", label: T.back, tooltip: T.back, height: 28, paddingX: 6, radius: 8, gap: 4, alignItems: "center",
+          tw: "hover:bg-surface active:opacity-70", onClick: () => { selected = null; }},
+        icon("mdi:chevron-left", 18, "accent"), text(T.title, {color: "accent", fontSize: 13})),
+      h("Spacer"),
+      iconButton("unread", T.markUnread, "mdi:email-mark-as-unread", () => { setRead(m, false); selected = null; }),
+      canRemove ? iconButton("delete", T.delete, "mdi:trash-can-outline", () => { deleteTarget = m; }, {color: "danger"}) : null),
+    text(data?.subject || m.subject || T.noSubject, {fontSize: 17, fontWeight: 650, singleLine: false, maxLines: 4, tw: "leading-[1.3]"}),
+    h("Row", {gap: 10, alignItems: "center", fillWidth: true},
+      h("Avatar", {name, width: 36, height: 36, shrink: 0}),
+      h("Column", {gap: 2, grow: 1, minWidth: 0},
+        text(name, {fontWeight: 600, fontSize: 13}),
+        text(from?.address || m.sender || "", {color: "textMuted", fontSize: 11.5})),
+      text(stamp(data?.date || m.received_at * 1000), {color: "textMuted", fontSize: 11, shrink: 0, tw: "tabular-nums"})),
+    code ? h("Row", {gap: 12, alignItems: "center", fillWidth: true, paddingX: 14, paddingY: 12, radius: 12, background: "surface"},
+      h("Column", {gap: 4, grow: 1, minWidth: 0},
+        text(T.code, {color: "textMuted", fontSize: 11, fontWeight: 600}),
+        text(code, {fontSize: 26, fontWeight: 700, tw: "font-mono tracking-[3px] tabular-nums"})),
+      h("PrimaryButton", {key: "copy-code", text: T.copyCode, onClick: () => copy(code)})) : null,
+    detail.loading ? h("Row", {gap: 8, alignItems: "center", paddingY: 8}, h("Spinner"), text(T.loading, {color: "textMuted", fontSize: 12})) : null,
+    detail.error ? h("Column", {gap: 8, fillWidth: true}, banner(T.openFailed),
+      h("Row", {fillWidth: true, justify: "center"},
+        h("Button", {key: "retry", text: T.refresh, onClick: () => openMessage(m, false)}))) : null,
+    data ? h("Divider") : null,
+    data ? h("Scroll", {maxHeight: 280, fillWidth: true},
+      text(data.text || "", {singleLine: false, fontSize: 13, tw: "leading-[1.55]"})) : null,
+    data?.truncated ? text(T.truncated, {color: "textMuted", fontSize: 11}) : null,
+    links.length ? section(T.links, ...links.map((url) => h("Row", {key: url, gap: 6, alignItems: "center", fillWidth: true},
+      icon("mdi:link-variant", 14, "textMuted"), h("Link", {url, text: url.replace(/^https?:\/\//, "")})))) : null,
+    data?.attachments?.length ? section(T.attachments, ...data.attachments.map((a, i) => h("Row", {key: "a" + i, gap: 6, alignItems: "center"},
+      icon("mdi:paperclip", 14, "textMuted"),
+      text(a.name || a.type, {fontSize: 12}), text(size(a.size), {fontSize: 11, color: "textMuted"})))) : null);
+}
+function panel(mail, count) {
+  const current = selected && mail.find((m) => key(m) === selected);
+  return h("Column", {preferredWidth: 360, fillWidth: true, safeArea: true, paddingX: EDGE, paddingY: 12, gap: 10},
+    setupState() || (current ? detailView(current) : listView(mail, count)),
+    h("AlertDialog", {key: "confirm-delete", open: Boolean(deleteTarget), title: T.deleteTitle, message: T.deleteMessage,
+      buttons: [T.delete, T.cancel], onAction: (index) => {
+        const target = deleteTarget;
+        deleteTarget = null;
+        if (index === 0 && target) remove(target);
+      },
+      onDismiss: () => { deleteTarget = null; }}),
+    h("Toast", {key: "toast", open: Boolean(toast), title: toast, timeout: 2500, onClose: () => { toast = ""; clearTimeout(toastTimer); toastTimer = null; }}));
+}
+function trayMenu(mail, count) {
+  if (status !== "ready") return undefined;
+  const latest = mail.slice(0, 5).map((m) => ({
+    label: (unread(m) ? "● " : "") + sender(m) + " — " + (m.subject || T.noSubject), onClick: () => openMessage(m, true)}));
+  return [...latest, ...(latest.length ? [{separator: true}] : []),
+    {label: T.markAllRead, disabled: count === 0, onClick: markAllRead},
+    {label: T.refresh, onClick: () => refresh()}];
+}
+function notchExpanded(mail) {
+  const state = setupState();
+  if (state) return state;
+  const latest = mail.slice(0, 3);
+  const first = latest.find(unread) || latest[0];
+  const code = first && (messageDetail(first)?.data ? messageDetail(first).code : findCode(first.subject || "", ""));
+  return h("Column", {gap: 4, fillWidth: true},
+    code ? h("Row", {gap: 10, alignItems: "center", fillWidth: true, paddingX: 8, paddingY: 6},
+      text(code, {fontSize: 18, fontWeight: 700, grow: 1, tw: "font-mono"}),
+      h("Button", {key: "notch-copy", text: T.copyCode, onClick: () => copy(code)})) : null,
+    latest.length ? latest.map((m) => row(m, true)) : notice(T.noMail, "", "mdi:email-outline"));
+}
+// Widgets accept only display properties and inline SVG icons.
+const MAIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>';
+function widget(family, mail, count) {
+  const limit = {small: 1, medium: 3, large: 6}[family];
+  const state = {plus: [T.plus, T.plusHint], setup: [T.setup, T.setupHint], failed: [T.failed, ""], loading: [T.loading, ""]}[status];
+  if (state) {
+    return h("Column", {gap: 6},
+      h("Row", {gap: 6, alignItems: "center"}, h("Icon", {svg: MAIL_SVG, size: 14, color: "secondary"}), h("Text", {fontWeight: 600, maxLines: 1}, T.title)),
+      h("Text", {maxLines: 3}, state[0]),
+      family === "small" || !state[1] ? null : h("Text", {color: "secondary", maxLines: 3, fontSize: 12}, state[1]));
+  }
+  const latest = mail.slice(0, limit);
+  const header = h("Row", {gap: 6, alignItems: "center"},
+    h("Icon", {svg: MAIL_SVG, size: 14, color: count ? "accent" : "secondary"}),
+    h("Text", {fontWeight: 600, maxLines: 1}, T.title),
+    h("Text", {color: "secondary", maxLines: 1, fontSize: 12}, count ? count + " " + T.unread : ""));
+  // Small cards lead with the unread count, or with the latest message once all are read.
+  if (family === "small") {
+    const m = latest[0];
+    if (!m) return h("Column", {gap: 6}, header, h("Text", {color: "secondary", maxLines: 2}, T.noMail));
+    return h("Column", {gap: 4}, header,
+      count ? h("Text", {fontSize: 30, fontWeight: 700}, String(count)) : null,
+      h("Text", {maxLines: 1, fontSize: 12, fontWeight: 600}, sender(m)),
+      h("Text", {maxLines: count ? 1 : 3, fontSize: count ? 11 : 13, color: count ? "secondary" : "primary"}, m.subject || T.noSubject),
+      count ? null : h("Text", {maxLines: 1, fontSize: 11, color: "secondary"}, ago(m.received_at)));
+  }
+  return h("Column", {gap: 8}, header,
+    ...(latest.length ? latest.map((m) => h("Column", {gap: 1},
+      h("Text", {maxLines: 1, fontSize: 12, fontWeight: unread(m) ? 650 : 400}, sender(m) + " · " + ago(m.received_at)),
+      h("Text", {maxLines: 1, fontSize: 11, color: "secondary"}, m.subject || T.noSubject)))
+      : [h("Text", {color: "secondary", maxLines: 2}, T.noMail)]));
+}
+
+export default {
+  async scheduled(env) {
+    inputs = env?.inputs || inputs;
+    await refresh();
+  },
+  async event(name, payload) {
+    if (name === "inboxchange") await refresh(payload?.inboxIds);
+    else if (name === "subscription") await refresh();
+    else if (name === "system" && payload?.type === "notification.click" && payload.tag === "email-new" && notifiedMessage) {
+      await openMessage(notifiedMessage, true);
+    }
+  },
+  render(env) {
+    inputs = env?.inputs || inputs;
+    const mail = status === "ready" ? messages() : [];
+    const count = mail.filter(unread).length;
+    if (activity && activity.expiresAt <= Date.now()) activity = undefined;
+    const glyph = count ? "mdi:email-alert-outline" : "mdi:email-outline";
+    return {
+      tray: {title: count ? String(count) : "", icon: count ? "ri:mail-unread-line" : "ri:mail-line",
+        tooltip: count ? T.title + " · " + count + " " + T.unread : T.title,
+        error: status === "failed" ? T.failed : undefined, menu: trayMenu(mail, count)},
+      widget: {small: widget("small", mail, count), medium: widget("medium", mail, count), large: widget("large", mail, count)},
+      panel: panel(mail, count),
+      notch: {
+        compact: {leading: icon(glyph, 16, count ? "accent" : "text"),
+          trailing: count ? text(String(count), {fontWeight: 650, tw: "tabular-nums"}) : null},
+        minimal: icon(glyph, 15, count ? "accent" : "text"),
+        expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(mail) : undefined,
+        activity,
+      },
+    };
+  },
+};
+  ]]></script>
+</bar>

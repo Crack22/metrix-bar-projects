@@ -1,0 +1,610 @@
+<bar protocol-version="0" min-app-version="0.2.0" widget="true"
+     category="development"
+     version="1.2.2"
+     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xNiAwQzcuMTYgMCAwIDcuMTYgMCAxNkMwIDIzLjA4IDQuNTggMjkuMDYgMTAuOTQgMzEuMThDMTEuNzQgMzEuMzIgMTIuMDQgMzAuODQgMTIuMDQgMzAuNDJDMTIuMDQgMzAuMDQgMTIuMDIgMjguNzggMTIuMDIgMjcuNDRDOCAyOC4xOCA2Ljk2IDI2LjQ2IDYuNjQgMjUuNTZDNi40NiAyNS4xIDUuNjggMjMuNjggNSAyMy4zQzQuNDQgMjMgMy42NCAyMi4yNiA0Ljk4IDIyLjI0QzYuMjQgMjIuMjIgNy4xNCAyMy40IDcuNDQgMjMuODhDOC44OCAyNi4zIDExLjE4IDI1LjYyIDEyLjEgMjUuMkMxMi4yNCAyNC4xNiAxMi42NiAyMy40NiAxMy4xMiAyMy4wNkM5LjU2IDIyLjY2IDUuODQgMjEuMjggNS44NCAxNS4xNkM1Ljg0IDEzLjQyIDYuNDYgMTEuOTggNy40OCAxMC44NkM3LjMyIDEwLjQ2IDYuNzYgOC44MiA3LjY0IDYuNjJDNy42NCA2LjYyIDguOTggNi4yIDEyLjA0IDguMjZDMTMuMzIgNy45IDE0LjY4IDcuNzIgMTYuMDQgNy43MkMxNy40IDcuNzIgMTguNzYgNy45IDIwLjA0IDguMjZDMjMuMSA2LjE4IDI0LjQ0IDYuNjIgMjQuNDQgNi42MkMyNS4zMiA4LjgyIDI0Ljc2IDEwLjQ2IDI0LjYgMTAuODZDMjUuNjIgMTEuOTggMjYuMjQgMTMuNCAyNi4yNCAxNS4xNkMyNi4yNCAyMS4zIDIyLjUgMjIuNjYgMTguOTQgMjMuMDZDMTkuNTIgMjMuNTYgMjAuMDIgMjQuNTIgMjAuMDIgMjYuMDJDMjAuMDIgMjguMTYgMjAgMjkuODggMjAgMzAuNDJDMjAgMzAuODQgMjAuMyAzMS4zNCAyMS4xIDMxLjE4QzI3LjQyIDI5LjA2IDMyIDIzLjA2IDMyIDE2QzMyIDcuMTYgMjQuODQgMCAxNiAwVjBaIiBmaWxsPSJjdXJyZW50Q29sb3IiLz4KPC9zdmc+"
+     description="Track GitHub repository stars, forks, and activity."
+     license="AGPL-3.0-only"
+     homepage="https://metrix.bar/"
+     id="github-repo"
+     title="GitHub Repository"
+     refresh="10m"
+     material="solid">
+
+  <locale lang="zh-Hans" title="GitHub 仓库" description="跟踪 GitHub 仓库的星标、复刻与活跃动态。" />
+  <locale lang="zh-Hant" title="GitHub 儲存庫" description="追蹤 GitHub 儲存庫的星號、分支與活動動態。" />
+  <locale lang="ja" title="GitHub リポジトリ" description="GitHub リポジトリのスター、フォーク、アクティビティを追跡します。" />
+  <locale lang="ko" title="GitHub 저장소" description="GitHub 저장소의 스타, 포크 및 활동을 추적합니다." />
+
+  <permissions>
+    <network origin="https://api.github.com" />
+    <network origin="https://avatars.githubusercontent.com" />
+  </permissions>
+
+  <inputs>
+    <input name="repository"
+           type="string"
+           label="Repository"
+           default="golang/go"
+           required="true"
+           help="`owner/name` or a github.com URL.">
+      <locale lang="zh-Hans" label="仓库" help="`owner/name` 或 github.com URL。" />
+      <locale lang="zh-Hant" label="儲存庫" help="`owner/name` 或 github.com URL。" />
+      <locale lang="ja" label="リポジトリ" help="`owner/name` または github.com の URL。" />
+      <locale lang="ko" label="저장소" help="`owner/name` 또는 github.com URL입니다." />
+    </input>
+    <input name="token"
+           type="secret"
+           label="Access Token"
+           help="Optional. A [personal access token](https://github.com/settings/tokens) raises rate limits and unlocks private repositories.">
+      <locale lang="zh-Hans" label="访问令牌" help="可选。[个人访问令牌](https://github.com/settings/tokens)可提高请求频率限制，并允许访问私有仓库。" />
+      <locale lang="zh-Hant" label="存取權杖" help="選填。[個人存取權杖](https://github.com/settings/tokens)可提高請求頻率上限，並允許存取私有儲存庫。" />
+      <locale lang="ja" label="アクセストークン" help="任意。[個人アクセストークン](https://github.com/settings/tokens)を設定すると、リクエスト上限が増え、プライベートリポジトリにアクセスできます。" />
+      <locale lang="ko" label="액세스 토큰" help="선택 사항입니다. [개인용 액세스 토큰](https://github.com/settings/tokens)을 설정하면 요청 한도가 늘어나고 비공개 저장소에 접근할 수 있습니다." />
+    </input>
+  </inputs>
+
+  <script apis="localStorage notification shell"><![CDATA[
+
+// Translations keyed by the English source text; anything missing stays English.
+const STRINGS = {
+  "zh-Hans": {"Add an access token for a higher limit.": "添加访问令牌可提高限额。", "Apr": "4月", "Archived": "已归档", "Aug": "8月", "Choose a repository in this dashboard's inputs.": "请在此看板的输入项中选择仓库。", "Commits": "提交", "Commits in the last 52 weeks": "过去 52 周的提交", "Commits · 52 weeks": "提交 · 52 周", "Couldn't load repository": "无法加载仓库", "Couldn't load repository. Open the dashboard to retry.": "无法加载仓库，请打开看板重试。", "Dec": "12月", "Enter the repository as owner/name.": "请按 owner/name 格式输入仓库。", "Feb": "2月", "Forks": "复刻", "GitHub Repository": "GitHub 仓库", "GitHub rate limit reached until {time}.": "已达到 GitHub 速率限制，{time} 后恢复。", "GitHub rate limit reached.": "已达到 GitHub 速率限制。", "GitHub request failed: HTTP {status}": "GitHub 请求失败：HTTP {status}", "Invalid GitHub response.": "GitHub 响应无效。", "Issues": "议题", "Jan": "1月", "Jul": "7月", "Jun": "6月", "Language": "语言", "Last push {date}": "最后推送于 {date}", "Latest release {tag}": "最新版本 {tag}", "License": "许可证", "Loading repository…": "正在加载仓库…", "Mar": "3月", "May": "5月", "New release published": "发布了新版本", "No open issues": "没有未关闭的议题", "No open pull requests": "没有未合并的拉取请求", "No repository": "未设置仓库", "Nov": "11月", "Oct": "10月", "Open issues": "未关闭的议题", "Open on GitHub": "在 GitHub 上打开", "Open pull requests": "未合并的拉取请求", "Open the dashboard to choose a repository.": "打开看板以选择仓库。", "PRs": "PR", "Pull requests": "拉取请求", "Refresh": "刷新", "Repository not found: {repo}": "找不到仓库：{repo}", "Retry": "重试", "Sep": "9月", "Stars": "星标", "Stars since {date}, measured on this device": "自 {date} 起的星标变化，在本机统计", "The access token was rejected.": "访问令牌被拒绝。", "Try again": "重试", "Unavailable": "不可用", "Watchers": "关注者", "Week of {date}": "{date} 当周", "Weekly commits, last 52 weeks": "每周提交，过去 52 周", "{month} {day}": "{month}{day}日", "{name} · {n} stars": "{name} · {n} 个星标", "{n} commit": "{n} 次提交", "{n} commits": "{n} 次提交", "{n} since {date}": "自 {date} 起 {n}", "{n} stars": "{n} 个星标", "{n} this week": "本周 {n}", "{n}d": "{n}天", "{n}h": "{n}小时", "{n}m": "{n}分钟", "{n}mo": "{n}个月", "{n}y": "{n}年"},
+  "zh-Hant": {"Add an access token for a higher limit.": "新增存取權杖可提高限額。", "Apr": "4月", "Archived": "已封存", "Aug": "8月", "Choose a repository in this dashboard's inputs.": "請在此看板的輸入項中選擇儲存庫。", "Commits": "提交", "Commits in the last 52 weeks": "過去 52 週的提交", "Commits · 52 weeks": "提交 · 52 週", "Couldn't load repository": "無法載入儲存庫", "Couldn't load repository. Open the dashboard to retry.": "無法載入儲存庫，請開啟看板重試。", "Dec": "12月", "Enter the repository as owner/name.": "請按 owner/name 格式輸入儲存庫。", "Feb": "2月", "Forks": "分支", "GitHub Repository": "GitHub 儲存庫", "GitHub rate limit reached until {time}.": "已達到 GitHub 速率限制，{time} 後恢復。", "GitHub rate limit reached.": "已達到 GitHub 速率限制。", "GitHub request failed: HTTP {status}": "GitHub 請求失敗：HTTP {status}", "Invalid GitHub response.": "GitHub 回應無效。", "Issues": "議題", "Jan": "1月", "Jul": "7月", "Jun": "6月", "Language": "語言", "Last push {date}": "最後推送於 {date}", "Latest release {tag}": "最新版本 {tag}", "License": "授權條款", "Loading repository…": "正在載入儲存庫…", "Mar": "3月", "May": "5月", "New release published": "發布了新版本", "No open issues": "沒有未關閉的議題", "No open pull requests": "沒有未合併的提取要求", "No repository": "未設定儲存庫", "Nov": "11月", "Oct": "10月", "Open issues": "未關閉的議題", "Open on GitHub": "在 GitHub 上開啟", "Open pull requests": "未合併的提取要求", "Open the dashboard to choose a repository.": "開啟看板以選擇儲存庫。", "PRs": "PR", "Pull requests": "提取要求", "Refresh": "重新整理", "Repository not found: {repo}": "找不到儲存庫：{repo}", "Retry": "重試", "Sep": "9月", "Stars": "星號", "Stars since {date}, measured on this device": "自 {date} 起的星號變化，在本機統計", "The access token was rejected.": "存取權杖遭拒。", "Try again": "重試", "Unavailable": "無法使用", "Watchers": "關注者", "Week of {date}": "{date} 當週", "Weekly commits, last 52 weeks": "每週提交，過去 52 週", "{month} {day}": "{month}{day}日", "{name} · {n} stars": "{name} · {n} 個星號", "{n} commit": "{n} 次提交", "{n} commits": "{n} 次提交", "{n} since {date}": "自 {date} 起 {n}", "{n} stars": "{n} 個星號", "{n} this week": "本週 {n}", "{n}d": "{n}天", "{n}h": "{n}小時", "{n}m": "{n}分鐘", "{n}mo": "{n}個月", "{n}y": "{n}年"},
+  "ja": {"Add an access token for a higher limit.": "アクセストークンを追加すると上限が上がります。", "Apr": "4月", "Archived": "アーカイブ済み", "Aug": "8月", "Choose a repository in this dashboard's inputs.": "このダッシュボードの入力項目でリポジトリを選んでください。", "Commits": "コミット", "Commits in the last 52 weeks": "過去 52 週間のコミット", "Commits · 52 weeks": "コミット · 52 週", "Couldn't load repository": "リポジトリを読み込めません", "Couldn't load repository. Open the dashboard to retry.": "リポジトリを読み込めません。ダッシュボードを開いて再試行してください。", "Dec": "12月", "Enter the repository as owner/name.": "リポジトリを owner/name の形式で入力してください。", "Feb": "2月", "Forks": "フォーク", "GitHub Repository": "GitHub リポジトリ", "GitHub rate limit reached until {time}.": "GitHub のレート制限に達しました。{time} まで待ってください。", "GitHub rate limit reached.": "GitHub のレート制限に達しました。", "GitHub request failed: HTTP {status}": "GitHub のリクエストに失敗しました：HTTP {status}", "Invalid GitHub response.": "GitHub の応答が無効です。", "Issues": "Issue", "Jan": "1月", "Jul": "7月", "Jun": "6月", "Language": "言語", "Last push {date}": "最終プッシュ {date}", "Latest release {tag}": "最新リリース {tag}", "License": "ライセンス", "Loading repository…": "リポジトリを読み込み中…", "Mar": "3月", "May": "5月", "New release published": "新しいリリースが公開されました", "No open issues": "オープンな Issue はありません", "No open pull requests": "オープンなプルリクエストはありません", "No repository": "リポジトリがありません", "Nov": "11月", "Oct": "10月", "Open issues": "オープンな Issue", "Open on GitHub": "GitHub で開く", "Open pull requests": "オープンなプルリクエスト", "Open the dashboard to choose a repository.": "ダッシュボードを開いてリポジトリを選んでください。", "PRs": "PR", "Pull requests": "プルリクエスト", "Refresh": "更新", "Repository not found: {repo}": "リポジトリが見つかりません：{repo}", "Retry": "再試行", "Sep": "9月", "Stars": "スター", "Stars since {date}, measured on this device": "{date} 以降のスター数（このデバイスで計測）", "The access token was rejected.": "アクセストークンが拒否されました。", "Try again": "再試行", "Unavailable": "利用できません", "Watchers": "ウォッチャー", "Week of {date}": "{date} の週", "Weekly commits, last 52 weeks": "週ごとのコミット（過去 52 週間）", "{month} {day}": "{month}{day}日", "{name} · {n} stars": "{name} · スター {n}", "{n} commit": "{n} 件のコミット", "{n} commits": "{n} 件のコミット", "{n} since {date}": "{date} 以降 {n}", "{n} stars": "スター {n}", "{n} this week": "今週 {n}", "{n}d": "{n}日", "{n}h": "{n}時間", "{n}m": "{n}分", "{n}mo": "{n}か月", "{n}y": "{n}年"},
+  "ko": {"Add an access token for a higher limit.": "액세스 토큰을 추가하면 한도가 늘어납니다.", "Apr": "4월", "Archived": "보관됨", "Aug": "8월", "Choose a repository in this dashboard's inputs.": "이 대시보드의 입력 항목에서 저장소를 선택하세요.", "Commits": "커밋", "Commits in the last 52 weeks": "최근 52주 커밋", "Commits · 52 weeks": "커밋 · 52주", "Couldn't load repository": "저장소를 불러올 수 없습니다", "Couldn't load repository. Open the dashboard to retry.": "저장소를 불러올 수 없습니다. 대시보드를 열어 다시 시도하세요.", "Dec": "12월", "Enter the repository as owner/name.": "저장소를 owner/name 형식으로 입력하세요.", "Feb": "2월", "Forks": "포크", "GitHub Repository": "GitHub 저장소", "GitHub rate limit reached until {time}.": "GitHub 요청 한도에 도달했습니다. {time}까지 기다리세요.", "GitHub rate limit reached.": "GitHub 요청 한도에 도달했습니다.", "GitHub request failed: HTTP {status}": "GitHub 요청 실패: HTTP {status}", "Invalid GitHub response.": "GitHub 응답이 올바르지 않습니다.", "Issues": "이슈", "Jan": "1월", "Jul": "7월", "Jun": "6월", "Language": "언어", "Last push {date}": "마지막 푸시 {date}", "Latest release {tag}": "최신 릴리스 {tag}", "License": "라이선스", "Loading repository…": "저장소를 불러오는 중…", "Mar": "3월", "May": "5월", "New release published": "새 릴리스가 게시되었습니다", "No open issues": "열린 이슈가 없습니다", "No open pull requests": "열린 풀 리퀘스트가 없습니다", "No repository": "저장소 없음", "Nov": "11월", "Oct": "10월", "Open issues": "열린 이슈", "Open on GitHub": "GitHub에서 열기", "Open pull requests": "열린 풀 리퀘스트", "Open the dashboard to choose a repository.": "대시보드를 열어 저장소를 선택하세요.", "PRs": "PR", "Pull requests": "풀 리퀘스트", "Refresh": "새로 고침", "Repository not found: {repo}": "저장소를 찾을 수 없습니다: {repo}", "Retry": "다시 시도", "Sep": "9월", "Stars": "스타", "Stars since {date}, measured on this device": "{date} 이후 스타 변화(이 기기에서 측정)", "The access token was rejected.": "액세스 토큰이 거부되었습니다.", "Try again": "다시 시도", "Unavailable": "사용할 수 없음", "Watchers": "주시자", "Week of {date}": "{date} 주", "Weekly commits, last 52 weeks": "주별 커밋, 최근 52주", "{month} {day}": "{month} {day}일", "{name} · {n} stars": "{name} · 스타 {n}개", "{n} commit": "커밋 {n}개", "{n} commits": "커밋 {n}개", "{n} since {date}": "{date} 이후 {n}", "{n} stars": "스타 {n}개", "{n} this week": "이번 주 {n}", "{n}d": "{n}일", "{n}h": "{n}시간", "{n}m": "{n}분", "{n}mo": "{n}개월", "{n}y": "{n}년"},
+};
+function language() {
+  for (const tag of navigator.languages || []) {
+    const lower = tag.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+    if (lower.startsWith("zh")) return "zh-Hans";
+    for (const code of ["ja", "ko", "en"]) if (lower.startsWith(code)) return code;
+  }
+  return "en";
+}
+const T = STRINGS[language()] || {};
+const tr = s => T[s] ?? s;
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+// GitHub repository dashboard. Self-contained: a plain tree builder, inline
+// Lucide icons and the public REST API — no remote modules.
+
+const h = (type, props, ...children) =>
+  ({ type, props: props || {}, children: children.flat().filter(c => c !== null && c !== undefined && c !== false) });
+const TX = (text, props) => h("Text", props, String(text));
+
+const K = { muted: "textMuted", up: "success", down: "danger" };
+const W = 380;
+
+const svg = paths =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+// Official product mark: https://github.githubassets.com/favicons/favicon.svg
+const BRAND = "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16 0C7.16 0 0 7.16 0 16C0 23.08 4.58 29.06 10.94 31.18C11.74 31.32 12.04 30.84 12.04 30.42C12.04 30.04 12.02 28.78 12.02 27.44C8 28.18 6.96 26.46 6.64 25.56C6.46 25.1 5.68 23.68 5 23.3C4.44 23 3.64 22.26 4.98 22.24C6.24 22.22 7.14 23.4 7.44 23.88C8.88 26.3 11.18 25.62 12.1 25.2C12.24 24.16 12.66 23.46 13.12 23.06C9.56 22.66 5.84 21.28 5.84 15.16C5.84 13.42 6.46 11.98 7.48 10.86C7.32 10.46 6.76 8.82 7.64 6.62C7.64 6.62 8.98 6.2 12.04 8.26C13.32 7.9 14.68 7.72 16.04 7.72C17.4 7.72 18.76 7.9 20.04 8.26C23.1 6.18 24.44 6.62 24.44 6.62C25.32 8.82 24.76 10.46 24.6 10.86C25.62 11.98 26.24 13.4 26.24 15.16C26.24 21.3 22.5 22.66 18.94 23.06C19.52 23.56 20.02 24.52 20.02 26.02C20.02 28.16 20 29.88 20 30.42C20 30.84 20.3 31.34 21.1 31.18C27.42 29.06 32 23.06 32 16C32 7.16 24.84 0 16 0V0Z\" fill=\"currentColor\"/>\n</svg>";
+const ICON = {
+  github: BRAND,
+  refresh: svg(`<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>`),
+  external: svg(`<path d="M7 7h10v10"/><path d="M7 17 17 7"/>`),
+  alert: svg(`<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>`),
+  up: svg(`<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>`),
+  down: svg(`<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>`),
+  star: svg(`<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>`),
+  fork: svg(`<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>`),
+  eye: svg(`<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`),
+  issue: svg(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>`),
+  pr: svg(`<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/>`),
+  draft: svg(`<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M18 6V5"/><path d="M18 11v-1"/><line x1="6" x2="6" y1="9" y2="21"/>`),
+  tag: svg(`<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>`),
+  comment: svg(`<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`),
+  commit: svg(`<circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/>`),
+  license: svg(`<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>`),
+  clock: svg(`<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>`),
+  archive: svg(`<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>`),
+};
+const Icon = (name, size, color, extra) =>
+  h("Icon", { svg: ICON[name], ...extra,
+    tw: `text-[${size || 14}px] size-[${size || 14}px] text-${color || K.muted} shrink-0 ${extra && extra.tw || ""}` });
+
+// Colours GitHub uses for the most common languages (github-linguist).
+const LANG = { Go: "#00ADD8", TypeScript: "#3178C6", JavaScript: "#F1E05A", Python: "#3572A5", Rust: "#DEA584",
+  Java: "#B07219", Kotlin: "#A97BFF", Swift: "#F05138", C: "#555555", "C++": "#F34B7D", "C#": "#178600",
+  Ruby: "#701516", PHP: "#4F5D95", Vue: "#41B883", Svelte: "#FF3E00", Dart: "#00B4AB", Shell: "#89E051",
+  HTML: "#E34C26", CSS: "#663399", Zig: "#EC915C", Elixir: "#6E4A7E", Lua: "#000080", Nix: "#7E7EFF" };
+
+// ---------------------------------------------------------------------------
+// Formatting
+// ---------------------------------------------------------------------------
+
+const comma = n => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const trim = v => (v >= 100 ? v.toFixed(0) : v.toFixed(1)).replace(/\.0$/, "");
+function compact(n) {
+  const a = Math.abs(n);
+  if (a >= 1e9) return trim(n / 1e9) + "B";
+  if (a >= 1e6) return trim(n / 1e6) + "M";
+  if (a >= 1e3) return trim(n / 1e3) + "K";
+  return String(Math.trunc(n));
+}
+function age(iso) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const m = Math.max(0, Date.now() - t) / 60e3;
+  if (m < 60) return fill(tr("{n}m"), { n: Math.max(1, Math.floor(m)) });
+  if (m < 1440) return fill(tr("{n}h"), { n: Math.floor(m / 60) });
+  if (m < 43830) return fill(tr("{n}d"), { n: Math.floor(m / 1440) });
+  if (m < 525960) return fill(tr("{n}mo"), { n: Math.floor(m / 43830) });
+  return fill(tr("{n}y"), { n: Math.floor(m / 525960) });
+}
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const shortDate = t => { const d = new Date(t); return fill(tr("{month} {day}"), { month: tr(MONTHS[d.getMonth()]), day: d.getDate() }); };
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const str = v => (typeof v === "string" ? v : "");
+const isCount = v => Number.isFinite(v) && v >= 0;
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
+let target = null;   // { owner, name, slug } parsed from inputs, or null
+let inputErr = "";
+let token = "";
+let tab = localStorage.getItem("tab") === "issues" ? "issues" : "prs";
+
+let repo = null;     // validated /repos/:o/:r payload, flattened
+let release;         // undefined = unknown, null = none
+let weeks = null;    // 52 weekly commit totals, oldest first
+let lists = { prs: null, issues: null };   // { total, items }
+let trend = null;    // { gained, since } stars gained, measured locally
+let error = "";
+let loadedAt = 0;
+let inflight = null;
+let inflightTarget = null;
+
+// Accepts "owner/name", "github.com/owner/name" or a full URL.
+function parseRepo(raw) {
+  const s = String(raw || "").trim().replace(/^https?:\/\//, "").replace(/^(www\.)?github\.com\//, "")
+    .replace(/\.git$/, "").replace(/\/+$/, "");
+  const m = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)$/.exec(s);
+  return m ? { owner: m[1], name: m[2], slug: m[1] + "/" + m[2] } : null;
+}
+
+// sync starts over whenever the repository or the token changes.
+function sync(env) {
+  const raw = (env && env.inputs && env.inputs.repository) || "";
+  let tok = "";
+  try { tok = str($metrix.secret("token")).trim(); } catch (e) {}
+  const next = parseRepo(raw);
+  const key = (next ? next.slug.toLowerCase() : "!" + raw) + "\n" + tok;
+  if (key === sync.key) return;
+  sync.key = key;
+  target = next;
+  inputErr = next ? "" : String(raw).trim() ? tr("Enter the repository as owner/name.") : tr("Choose a repository in this dashboard's inputs.");
+  token = tok;
+  repo = null; release = undefined; weeks = null; lists = { prs: null, issues: null };
+  trend = null; error = ""; loadedAt = 0;
+}
+
+// ---------------------------------------------------------------------------
+// GitHub REST API
+// ---------------------------------------------------------------------------
+
+function apiError(res, body, what) {
+  if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
+    const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+    const limited = reset > Date.now() ? fill(tr("GitHub rate limit reached until {time}."), { time: hhmm(reset) }) : tr("GitHub rate limit reached.");
+    return limited + (token ? "" : " " + tr("Add an access token for a higher limit."));
+  }
+  if (res.status === 401) return tr("The access token was rejected.");
+  if (res.status === 404 && what === "repo") return fill(tr("Repository not found: {repo}"), { repo: target.slug });
+  try {
+    const msg = JSON.parse(body).message;
+    // Server text may echo the request, so the token never reaches the panel.
+    if (msg) return "GitHub: " + (token ? String(msg).split(token).join("•••") : String(msg)).slice(0, 200).split(". ")[0].replace(/\.$/, "") + ".";
+  } catch (e) {}
+  return fill(tr("GitHub request failed: HTTP {status}"), { status: res.status });
+}
+
+// gh resolves to null for answers that mean "nothing yet": 404 on optional
+// resources and 202/204 while GitHub is still computing statistics.
+async function gh(path, what, optional) {
+  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const res = await fetch("https://api.github.com" + path, { headers });
+  const body = await res.text();
+  if (res.status === 202 || res.status === 204 || (optional && res.status === 404)) return null;
+  if (!res.ok) throw new Error(apiError(res, body, what));
+  try { return JSON.parse(body); } catch (e) { throw new Error(tr("Invalid GitHub response.")); }
+}
+
+function readRepo(r) {
+  if (!r || !str(r.full_name).trim() || !isCount(r.stargazers_count) || !isCount(r.forks_count) ||
+      !isCount(r.open_issues_count)) throw new Error(tr("Invalid GitHub response."));
+  return {
+    name: r.full_name, url: str(r.html_url) || "https://github.com/" + r.full_name,
+    avatar: str(r.owner?.avatar_url),
+    description: str(r.description).trim(), language: str(r.language),
+    license: r.license && r.license.spdx_id && r.license.spdx_id !== "NOASSERTION" ? str(r.license.spdx_id) : "",
+    pushed: str(r.pushed_at), archived: r.archived === true,
+    stars: r.stargazers_count, forks: r.forks_count,
+    watchers: isCount(r.subscribers_count) ? r.subscribers_count : null,
+  };
+}
+
+function readList(v) {
+  if (!v || !isCount(v.total_count) || !Array.isArray(v.items)) throw new Error(tr("Invalid GitHub response."));
+  return { total: v.total_count, items: v.items.slice(0, 5).map(it => ({
+    title: str(it && it.title), url: str(it && it.html_url), updated: str(it && it.updated_at),
+    comments: isCount(it && it.comments) ? it.comments : 0, draft: !!(it && it.draft),
+    author: str(it && it.user && it.user.login),
+  })) };
+}
+
+function readRelease(v) {
+  if (v === null) return null;
+  if (!v || !str(v.tag_name).trim()) throw new Error(tr("Invalid GitHub response."));
+  return { tag: v.tag_name, name: str(v.name).trim(), url: str(v.html_url), published: str(v.published_at) };
+}
+
+// Stars gained over the last week, from one sample per local day kept on
+// this device; GitHub has no cheap star-history endpoint.
+function measureTrend(slug, stars) {
+  const key = "stars:" + slug.toLowerCase();
+  let log = {};
+  try { log = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
+  const today = dayKey(Date.now());
+  if (!(today in log)) log[today] = stars;
+  const days = Object.keys(log).sort().slice(-14);
+  localStorage.setItem(key, JSON.stringify(Object.fromEntries(days.map(d => [d, log[d]]))));
+  const cutoff = dayKey(Date.now() - 7 * 864e5);
+  const base = days.find(d => d >= cutoff && d < today);
+  return base ? { gained: stars - log[base], since: base } : null;
+}
+
+async function releaseImage(avatar) {
+  if (!avatar) return;
+  try {
+    if (!(await $metrix.caniuse("notification.image"))) return;
+    const url = new URL(avatar);
+    if (url.origin !== "https://avatars.githubusercontent.com" || url.username || url.password) return;
+    url.searchParams.set("s", "96");
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(3000) });
+    const limit = 512 * 1024;
+    if (!res.ok || Number(res.headers.get("content-length")) > limit) {
+      await res.body?.cancel();
+      return;
+    }
+    if (!res.body) return;
+    const reader = res.body.getReader();
+    const image = new Uint8Array(limit);
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return image.subarray(0, size);
+      if (size + value.byteLength > limit) {
+        await reader.cancel();
+        return;
+      }
+      image.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {}
+}
+
+// Notifies once per new release tag; the first tag seen only sets the mark.
+async function noticeRelease(t, rel, avatar) {
+  if (!rel) return;
+  const key = "release:" + t.slug.toLowerCase();
+  const seen = localStorage.getItem(key);
+  if (seen === rel.tag) return;
+  localStorage.setItem(key, rel.tag);
+  if (seen === null || typeof Notification !== "function") return;
+  const image = await releaseImage(avatar);
+  if (t !== target) return;
+  const url = rel.url || `https://github.com/${t.slug}/releases/tag/${encodeURIComponent(rel.tag)}`;
+  try {
+    const note = new Notification(t.slug + " " + rel.tag, { body: rel.name || tr("New release published"), image, tag: "release" });
+    note.onclick = open(url);
+  } catch {}
+}
+
+async function load(t) {
+  const base = "/repos/" + encodeURIComponent(t.owner) + "/" + encodeURIComponent(t.name);
+  const search = kind => "/search/issues?" + new URLSearchParams({
+    q: `repo:${t.slug} is:${kind} is:open`, sort: "updated", order: "desc", per_page: "5" }).toString();
+  const res = await Promise.allSettled([
+    gh(base, "repo"),
+    gh(base + "/releases/latest", "release", true),
+    gh(base + "/stats/participation", "stats", true),
+    gh(search("pr"), "search"),
+    gh(search("issue"), "search"),
+  ]);
+  if (t !== target) return;
+  const errors = [];
+  const take = (i, read, apply) => {
+    if (res[i].status === "rejected") { errors.push(res[i].reason); return; }
+    try { return apply(read(res[i].value)); } catch (e) { errors.push(e); }
+  };
+  if (res[0].status === "rejected") throw res[0].reason;
+  const next = readRepo(res[0].value);
+  repo = next;
+  trend = measureTrend(t.slug, next.stars);
+  const latest = take(1, readRelease, v => release = v);
+  take(2, v => v, v => { if (v && Array.isArray(v.all) && v.all.length && v.all.every(isCount)) weeks = v.all.slice(-52); });
+  take(3, readList, v => { lists.prs = v; });
+  take(4, readList, v => { lists.issues = v; });
+  await noticeRelease(t, latest, next.avatar);
+  if (errors.length) throw errors[0];
+}
+
+// Scheduled runs and clicks share one request batch per target.
+function refresh() {
+  if (!target) return Promise.resolve();
+  if (inflight && inflightTarget === target) return inflight;
+  const t = target;
+  const p = load(t)
+    .then(() => { if (t === target) { error = ""; loadedAt = Date.now(); } })
+    .catch(e => { if (t === target) error = String(e && e.message || e); })
+    .finally(() => {
+      if (inflight === p) { inflight = null; inflightTarget = null; }
+      $metrix.invalidate();
+    });
+  inflight = p;
+  inflightTarget = t;
+  $metrix.invalidate();
+  return p;
+}
+const launchRefresh = () => { void refresh(); };
+const open = url => () => { if (url) $metrix.openURL(url); };
+const repoURL = () => (repo ? repo.url : target ? "https://github.com/" + target.slug : "https://github.com");
+
+// ---------------------------------------------------------------------------
+// Components
+// ---------------------------------------------------------------------------
+
+const bone = (w, hgt, extra) => h("Box", { ...extra,
+  tw: `w-[${w}px] h-[${hgt}px] rounded bg-surfaceHover shrink-0 ${extra && extra.tw || ""}` });
+
+function IconButton(name, label, onClick, busy) {
+  return h("Column", {
+    tw: "w-7 h-7 items-center justify-center rounded-[7px] shrink-0 cursor-pointer hover:bg-surfaceHover pressed:bg-surfacePressed",
+    label, tooltip: label, onClick,
+  }, Icon(name, 15, K.muted, busy ? { keyframes: { duration: 900, repeat: -1, ease: "linear",
+    frames: [{ at: 0, rotate: 0 }, { at: 1, rotate: 360 }] } } : null));
+}
+
+function Header() {
+  return h("Column", { tw: "w-full" },
+    h("Row", { tw: "gap-2 pt-3 pr-3 pb-2.5 pl-4 items-center w-full min-w-0" },
+      Icon("github", 18, "text"),
+      TX(repo ? repo.name : target ? target.slug : "GitHub", {
+        tw: "text-sm font-semibold truncate min-w-0 shrink", tooltip: repo ? repo.name : "" }),
+      repo && repo.archived ? h("Row", { tw: "gap-1 py-0.5 px-1.5 rounded bg-surfaceHover shrink-0", tooltip: tr("Archived") },
+        Icon("archive", 11, K.muted), TX(tr("Archived"), { tw: "text-[11px] text-textMuted" })) : null,
+      h("Spacer"),
+      target ? IconButton("refresh", tr("Refresh"), launchRefresh, inflight !== null) : null,
+      IconButton("external", tr("Open on GitHub"), open(repoURL()))),
+    h("Divider"));
+}
+
+function Problem(title, detail, retry) {
+  return h("Column", { tw: "grow items-center justify-center gap-2 py-6 px-8" },
+    Icon("alert", 22, K.down),
+    TX(title, { tw: "text-sm font-semibold text-center" }),
+    TX(detail, { tw: "text-xs text-textMuted text-center leading-[1.35]" }),
+    retry ? h("Row", { tw: "mt-1.5 mr-0 mb-0 ml-0" }, h("Button", { onClick: launchRefresh }, tr("Try again"))) : null);
+}
+
+function Meta() {
+  const chip = (icon, text, tip) => h("Row", { tw: "gap-1 items-center shrink-0", tooltip: tip },
+    icon, TX(text, { tw: "text-[11px] text-textMuted truncate" }));
+  return h("Column", { tw: "gap-2 w-full min-w-0" },
+    repo.description ? TX(repo.description, { tw: "text-xs text-textMuted leading-[1.35] min-w-0" }) : null,
+    h("Row", { tw: "gap-3 items-center min-w-0" },
+      repo.language ? chip(h("Box", { tw: `w-2 h-2 rounded bg-${LANG[repo.language] ? `[${LANG[repo.language]}]` : "accent"}` }),
+        repo.language, tr("Language")) : null,
+      repo.license ? chip(Icon("license", 12), repo.license, tr("License")) : null,
+      repo.pushed ? chip(Icon("clock", 12), age(repo.pushed), fill(tr("Last push {date}"), { date: shortDate(Date.parse(repo.pushed)) })) : null));
+}
+
+function Stars() {
+  const g = trend && trend.gained;
+  const delta = trend && g !== 0 ? h("Row", { tw: "gap-0.75 items-center",
+      tooltip: fill(tr("Stars since {date}, measured on this device"), { date: shortDate(Date.parse(trend.since + "T00:00:00")) }) },
+    Icon(g > 0 ? "up" : "down", 11, g > 0 ? K.up : K.down),
+    TX(fill(tr("{n} this week"), { n: comma(Math.abs(g)) }), { tw: `text-xs font-medium text-${g > 0 ? K.up : K.down} tabular-nums` })) : null;
+  return h("Column", { tw: "gap-1" },
+    h("Row", { tw: "gap-2 items-center" },
+      Icon("star", 22, "warning"),
+      TX(comma(repo.stars), { tw: "text-3xl font-[650] tabular-nums tracking-[-0.6px]",
+        contentTransition: { numeric: true }, tooltip: fill(tr("{n} stars"), { n: comma(repo.stars) }) })),
+    delta);
+}
+
+function Counts() {
+  const cell = (icon, n, tip) => h("Row", { tw: "gap-1.5 items-center min-w-0", tooltip: tip },
+    Icon(icon, 14), n === null && inflight ? bone(28, 12) :
+      TX(n === null ? "—" : compact(n), { tw: "text-[15px] font-semibold tabular-nums truncate" }));
+  const n = k => (lists[k] ? lists[k].total : null);
+  return h("Grid", { tw: "grid-cols-4 gap-x-3 w-full min-w-0" },
+    cell("fork", repo.forks, tr("Forks")),
+    cell("eye", repo.watchers, tr("Watchers")),
+    cell("issue", n("issues"), tr("Open issues")),
+    cell("pr", n("prs"), tr("Open pull requests")));
+}
+
+function section(icon, title, right) {
+  return h("Row", { tw: "gap-1.5 items-center w-full" },
+    Icon(icon, 13), TX(title, { tw: "text-xs font-semibold text-textMuted" }),
+    h("Spacer"), right);
+}
+
+function Activity() {
+  if (!weeks) return null;
+  const total = weeks.reduce((a, b) => a + b, 0);
+  // participation ends with the current week, which starts on Sunday (UTC).
+  const now = new Date();
+  const week0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - now.getUTCDay());
+  const points = weeks.map((y, i) => {
+    const start = week0 - (weeks.length - 1 - i) * 7 * 864e5;
+    return { x: i, y, label: fill(tr("Week of {date}"), { date: shortDate(start) }), valueLabel: fill(tr(y === 1 ? "{n} commit" : "{n} commits"), { n: comma(y) }) };
+  });
+  return h("Column", { tw: "gap-2 w-full" },
+    section("commit", tr("Commits"), TX(comma(total), { tw: "text-xs font-semibold tabular-nums",
+      tooltip: tr("Commits in the last 52 weeks") })),
+    h("Chart", { type: "bar", xKind: "number", axes: false, grid: false, hover: true, tw: "h-11 w-full",
+      xDomain: [-0.5, weeks.length - 0.5], barGap: 0.25, barRadius: 1.5, label: tr("Weekly commits, last 52 weeks"),
+      series: [{ name: tr("Commits"), color: "accent", points }] }));
+}
+
+function Release() {
+  if (!release) return null;
+  return h("Row", { tw: "gap-2.5 py-2.25 px-3 rounded-lg bg-surfaceHover items-center w-full min-w-0 cursor-pointer hover:bg-surfacePressed",
+      onClick: open(release.url),
+      label: fill(tr("Latest release {tag}"), { tag: release.tag }), tooltip: release.name || release.tag },
+    Icon("tag", 15, "accent"),
+    TX(release.tag, { tw: "text-[13px] font-semibold truncate shrink-0" }),
+    release.name && release.name !== release.tag
+      ? TX(release.name, { tw: "text-xs text-textMuted truncate min-w-0 shrink" }) : null,
+    h("Spacer"),
+    TX(age(release.published), { tw: "text-[11px] text-textMuted tabular-nums shrink-0" }));
+}
+
+function ItemRow(it, kind) {
+  const icon = kind === "prs" ? (it.draft ? Icon("draft", 14) : Icon("pr", 14, K.up)) : Icon("issue", 14, K.up);
+  return h("Row", { tw: "gap-2 h-8 py-0 px-2 my-0 -mx-2 rounded-md items-center w-full min-w-0 cursor-pointer hover:bg-surfaceHover pressed:bg-surfacePressed",
+      onClick: open(it.url), label: it.title, tooltip: it.author ? it.title + " · @" + it.author : it.title },
+    icon,
+    TX(it.title, { tw: "truncate min-w-0 shrink grow" }),
+    it.comments ? h("Row", { tw: "gap-0.75 items-center shrink-0" },
+      Icon("comment", 11), TX(comma(it.comments), { tw: "text-[11px] text-textMuted tabular-nums" })) : null,
+    TX(age(it.updated), { tw: "text-[11px] text-textMuted tabular-nums shrink-0 min-w-6.5 text-end" }));
+}
+
+function Lists() {
+  const list = lists[tab];
+  return h("Column", { tw: "gap-1.5 w-full" },
+    h("Segmented", { items: [{ label: tr("Pull requests"), value: "prs" }, { label: tr("Issues"), value: "issues" }], value: tab,
+      onChange: v => { tab = v === "issues" ? "issues" : "prs"; localStorage.setItem("tab", tab); } }),
+    h("Column", { tw: "w-full min-w-0" },
+      !list && inflight ? [0, 1, 2, 3, 4].map(i => h("Row", { tw: "h-8 items-center" }, bone(200 - i * 24, 10)))
+        : !list ? h("Row", { tw: "h-16 items-center justify-center" }, TX(tr("Unavailable"), { tw: "text-xs text-textMuted" }))
+        : list.items.length ? list.items.map(it => ItemRow(it, tab))
+        : h("Row", { tw: "h-16 items-center justify-center" },
+          TX(tab === "prs" ? tr("No open pull requests") : tr("No open issues"), { tw: "text-xs text-textMuted" }))));
+}
+
+function Skeleton() {
+  return h("Column", { tw: "gap-4.5 pt-3.5 pr-4 pb-4 pl-4 w-full" },
+    h("Column", { tw: "gap-2" }, bone(300, 10), bone(180, 10)),
+    h("Row", { tw: "gap-2.5 items-center" }, bone(22, 22, { tw: "rounded-[11px]" }), bone(150, 28)),
+    h("Row", { tw: "gap-3" }, [0, 1, 2, 3].map(() => h("Row", { tw: "grow" }, bone(56, 14)))),
+    bone(348, 64, { tw: "rounded-md" }),
+    bone(348, 36, { tw: "rounded-lg" }),
+    h("Column", { tw: "gap-3.5" }, [0, 1, 2, 3, 4].map(i => bone(260 - i * 30, 10))));
+}
+
+function Banner() {
+  return h("Row", { tw: "gap-2 py-2 px-2.5 rounded-lg bg-surfaceHover items-center w-full min-w-0" },
+    Icon("alert", 14, K.down),
+    TX(error, { tw: "text-xs min-w-0 shrink grow leading-[1.3]" }),
+    h("Row", { tw: "py-0.75 px-2 rounded-[5px] cursor-pointer shrink-0 hover:bg-surfacePressed",    label: tr("Retry"),
+      onClick: launchRefresh },
+      TX(tr("Retry"), { tw: "text-xs font-medium" })));
+}
+
+function Body() {
+  if (!target) return Problem(tr("No repository"), inputErr, false);
+  if (!repo) return error ? Problem(tr("Couldn't load repository"), error, true) : Skeleton();
+  return h("Scroll", { tw: "grow min-h-0 w-full" },
+    h("Column", { tw: "gap-4.5 pt-3.5 pr-4 pb-4 pl-4 w-full min-w-0" },
+      error ? Banner() : null,
+      Meta(), Stars(), Counts(), Activity(), Release(), Lists()));
+}
+
+const panelTree = () => h("Column", {
+  preferredWidth: W, safeArea: true,
+  tw: "size-full text-[13px] text-text min-w-0 min-h-0",
+  shortcuts: { "CmdOrCtrl+R": launchRefresh },
+}, Header(), Body());
+
+const trayTree = () => ({
+  icon: "data:image/svg+xml," + encodeURIComponent(BRAND),
+  iconTemplate: true,
+  title: repo ? compact(repo.stars) : "",
+  tooltip: repo ? fill(tr("{name} · {n} stars"), { name: repo.name, n: comma(repo.stars) }) : target ? target.slug : "GitHub",
+  error: error || inputErr,
+  menu: [
+    { label: tr("Refresh"), onClick: launchRefresh, disabled: !target },
+    { label: tr("Open on GitHub"), onClick: open(repoURL()) },
+  ],
+});
+
+const widgetIcon = (name, size, color) => h("Icon", { svg: ICON[name], size, color: color || "secondary" });
+const widgetStat = (name, value, label) => {
+  const row = h("Row", { gap: 5, alignItems: "center" }, widgetIcon(name, 12),
+    TX(value === null ? "—" : compact(value), { fontSize: 13, fontWeight: 600 }),
+    label && $metrix.platform !== "windows" ? TX(label, { fontSize: 11, color: "secondary" }) : null);
+  return $metrix.platform === "windows" && label
+    ? h("Column", { gap: 2 }, TX(label, { fontSize: 11, color: "secondary" }), row)
+    : row;
+};
+
+function widgetSummary(family) {
+  const windows = $metrix.platform === "windows";
+  const title = target ? target.slug : repo ? repo.name : tr("GitHub Repository");
+  const heading = h("Row", { gap: 6, alignItems: "center" }, widgetIcon("github", 14, "primary"),
+    TX(title, { fontSize: 13, fontWeight: 600, maxLines: 1 }), h("Spacer"),
+    family !== "small" && release ? h("Badge", { text: release.tag }) : null);
+  if (!repo) return h("Column", { gap: 0 }, heading, h("Spacer"),
+    TX(inputErr ? tr("Open the dashboard to choose a repository.") : error ? tr("Couldn't load repository. Open the dashboard to retry.") : tr("Loading repository…"), { fontSize: 12, color: "secondary", textAlign: "center" }), h("Spacer"));
+  const total = k => (lists[k] ? lists[k].total : null);
+  const gained = trend && trend.gained !== 0
+    ? TX((trend.gained > 0 ? "↑ " : "↓ ") + fill(tr("{n} since {date}"), { n: comma(Math.abs(trend.gained)), date: shortDate(Date.parse(trend.since + "T00:00:00")) }),
+      { fontSize: 11, fontWeight: 500, color: trend.gained > 0 ? "success" : "error", maxLines: 1 }) : null;
+  const stars = size => h("Column", { gap: 2 },
+    h("Row", { gap: 6, alignItems: "center" }, widgetIcon("star", size * 0.7, "warning"),
+      TX(compact(repo.stars), { fontSize: size, fontWeight: 700 })),
+    h("Row", { gap: 6, alignItems: "center" }, TX(tr("Stars"), { fontSize: 11, color: "secondary" }), gained));
+  const charted = weeks && weeks.length > 1;
+  const commitChart = () => h("Chart", { type: "bar", series: [{ color: "accent", points: weeks }] });
+  const commitCaption = () => h("Row", { gap: 6 },
+    TX(tr("Commits · 52 weeks"), { fontSize: 10, color: "secondary", ...(windows ? { maxLines: 1 } : {}) }), h("Spacer"),
+    TX(comma(weeks.reduce((a, b) => a + b, 0)), { fontSize: 10, fontWeight: 600, color: "secondary" }));
+  // Without a height the commit chart takes the space the card leaves over.
+  const commits = () => charted ? h("Column", { gap: 4 }, commitChart(), commitCaption()) : null;
+  if (windows && family === "small") return h("Column", { gap: 8 }, heading,
+    h("Row", { gap: 12, alignItems: "center" }, h("Column", { width: 104 }, stars(26)), charted ? commitChart() : null),
+    charted ? commitCaption() : null);
+  if (family === "small") return h("Column", { gap: 0 }, heading, h("Spacer"), stars(30), h("Spacer"),
+    h("Row", { gap: 12 }, widgetStat("fork", repo.forks), widgetStat("issue", total("issues"))));
+  const stats = h("Grid", { columns: 3, gap: 12 }, widgetStat("fork", repo.forks, tr("Forks")),
+    widgetStat("issue", total("issues"), tr("Issues")), widgetStat("pr", total("prs"), tr("PRs")));
+  if (family === "medium") return windows
+    ? h("Column", { gap: 12 }, heading, stars(34), commits(), stats)
+    : h("Column", { gap: 10 }, heading,
+      h("Row", { gap: 16, alignItems: "end" }, h("Column", { width: 124 }, stars(30)), commits()), stats);
+  const items = lists[tab];
+  return h("Column", { gap: 12 }, heading, stars(34), commits(), stats,
+    items && items.items.length ? h("Column", { gap: 8 }, h("Divider"),
+      TX(tab === "prs" ? tr("Open pull requests") : tr("Open issues"), { fontSize: 11, fontWeight: 600, color: "secondary" }),
+      items.items.slice(0, 3).map(item => h("Row", { gap: 6, alignItems: "center" },
+        widgetIcon(tab === "prs" ? (item.draft ? "draft" : "pr") : "issue", 12),
+        TX(item.title, { maxLines: 1 })))) : null);
+}
+
+export default {
+  async scheduled(env) {
+    sync(env);
+    await refresh();
+  },
+
+  render(env) {
+    sync(env);
+    return { tray: trayTree(), panel: panelTree(), widget: { small: widgetSummary("small"), medium: widgetSummary("medium"), large: widgetSummary("large") } };
+  },
+
+  event(name, payload) {
+    // Anonymous requests share 60/hour, so opening the panel refreshes at most every two minutes.
+    if (name === "lifecycle" && payload && payload.type === "expand" && target && !inflight &&
+        Date.now() - loadedAt > 120e3) launchRefresh();
+  },
+};
+  ]]></script>
+</bar>

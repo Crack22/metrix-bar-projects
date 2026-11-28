@@ -1,0 +1,876 @@
+<bar protocol-version="0" min-app-version="0.3.3" version="1.2.0" id="file-shelf" title="File Shelf"
+     description="Keep files, folders, links, text, and images within reach while you switch apps."
+     category="system" icon="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22currentColor%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M2%2012H4V17H20V12H22V17C22%2018.11%2021.11%2019%2020%2019H4C2.9%2019%202%2018.1%202%2017V12M12%2015L17.55%209.54L16.13%208.13L13%2011.25V2H11V11.25L7.88%208.13L6.46%209.55L12%2015Z%22%2F%3E%3C%2Fsvg%3E" license="AGPL-3.0-only" homepage="https://metrix.bar/" notch="true">
+  <locale lang="zh-Hans" title="暂存区" description="切换应用时，随手暂存文件、文件夹、链接、文本和图片。" />
+  <locale lang="zh-Hant" title="暫存區" description="切換 App 時，隨手暫存檔案、資料夾、連結、文字和圖片。" />
+  <locale lang="ja" title="ファイルシェルフ" description="アプリを切り替えながら、ファイル・フォルダ・リンク・テキスト・画像をすぐ手に届く場所に一時保管します。" />
+  <locale lang="ko" title="파일 선반" description="앱을 전환하는 동안 파일, 폴더, 링크, 텍스트, 이미지를 손쉽게 임시 보관하세요." />
+  <script apis="clipboard dialog image shell sqlite"><![CDATA[
+// === 1. Constants & i18n ===
+const h = (type, props, ...children) => ({type, props, children: children.flat().filter(Boolean)});
+
+const STRINGS = {
+  "zh-Hans": {
+    "File Shelf": "暂存区", "Image": "图片", "Text": "文本", "Formatted text": "富文本", "Empty text": "空文本",
+    "Moved or deleted": "已移动或删除", "Folder": "文件夹", "Link": "链接",
+    "{n} chars": "{n} 字", "Release to add to shelf": "松手添加到暂存区",
+    "Files stay on the shelf until you quit.": "文件将保留到退出 App。",
+    "Couldn’t save the shelf. Items stay until you quit.": "无法保存暂存区，内容将保留到退出 App。",
+    "Nothing to add.": "没有可暂存的内容。", "The shelf is full. Remove some items and try again.": "暂存区已满，移除一些内容后重试。",
+    "Couldn’t add the dropped items.": "无法暂存拖入的内容。", "Couldn’t paste from the clipboard.": "无法粘贴剪贴板内容。",
+    "Add files to File Shelf": "添加文件到暂存区", "Couldn’t add the selected files.": "无法添加所选文件。",
+    "Copied to the clipboard.": "已复制到剪贴板。", "Couldn’t copy this item.": "无法复制此项。",
+    "Couldn’t open this item.": "无法打开此项。", "Couldn’t show this item.": "无法显示此项。",
+    "Drag all": "全部拖出",
+    "Show in Finder": "在访达中显示", "Show in File Explorer": "在文件资源管理器中显示", "Show in Folder": "在文件夹中显示",
+    "Copy": "复制", "Open": "打开", "Remove": "移除",
+    "Drop here to keep": "拖到这里暂存",
+    "Files, folders, links, text, or images": "文件、文件夹、链接、文本或图片", "Files or folders": "文件或文件夹",
+    "Paste": "粘贴", "Add files…": "添加文件…", "Clear": "清空", "Confirm clear": "确认清空", "{n} items": "{n} 项",
+    "Keep window on top": "窗口置顶", "Unpin window": "取消窗口置顶", "Couldn’t update always on top.": "无法更新窗口置顶状态。",
+  },
+  "zh-Hant": {
+    "File Shelf": "暫存區", "Image": "圖片", "Text": "文字", "Formatted text": "富文字", "Empty text": "空文字",
+    "Moved or deleted": "已移動或刪除", "Folder": "資料夾", "Link": "連結",
+    "{n} chars": "{n} 字", "Release to add to shelf": "放開即可加入暫存區",
+    "Files stay on the shelf until you quit.": "檔案會保留到結束 App。",
+    "Couldn’t save the shelf. Items stay until you quit.": "無法儲存暫存區，內容會保留到結束 App。",
+    "Nothing to add.": "沒有可暫存的內容。", "The shelf is full. Remove some items and try again.": "暫存區已滿，移除一些項目後再試。",
+    "Couldn’t add the dropped items.": "無法暫存拖入的內容。", "Couldn’t paste from the clipboard.": "無法貼上剪貼簿內容。",
+    "Add files to File Shelf": "將檔案加入暫存區", "Couldn’t add the selected files.": "無法加入所選檔案。",
+    "Copied to the clipboard.": "已拷貝到剪貼簿。", "Couldn’t copy this item.": "無法拷貝此項目。",
+    "Couldn’t open this item.": "無法開啟此項目。", "Couldn’t show this item.": "無法顯示此項目。",
+    "Drag all": "全部拖出",
+    "Show in Finder": "在 Finder 中顯示", "Show in File Explorer": "在檔案總管中顯示", "Show in Folder": "在資料夾中顯示",
+    "Copy": "拷貝", "Open": "開啟", "Remove": "移除",
+    "Drop here to keep": "拖到這裡暫存",
+    "Files, folders, links, text, or images": "檔案、資料夾、連結、文字或圖片", "Files or folders": "檔案或資料夾",
+    "Paste": "貼上", "Add files…": "加入檔案…", "Clear": "清除", "Confirm clear": "確認清除", "{n} items": "{n} 項",
+    "Keep window on top": "視窗置頂", "Unpin window": "取消視窗置頂", "Couldn’t update always on top.": "無法更新視窗置頂狀態。",
+  },
+  ja: {
+    "File Shelf": "ファイルシェルフ", "Image": "画像", "Text": "テキスト", "Formatted text": "書式付きテキスト", "Empty text": "空のテキスト",
+    "Moved or deleted": "移動または削除されました", "Folder": "フォルダ", "Link": "リンク",
+    "{n} chars": "{n} 文字", "Release to add to shelf": "ドロップして追加",
+    "Files stay on the shelf until you quit.": "ファイルはアプリを終了するまで保持されます。",
+    "Couldn’t save the shelf. Items stay until you quit.": "シェルフを保存できませんでした。項目は終了するまで保持されます。",
+    "Nothing to add.": "追加できる項目がありません。", "The shelf is full. Remove some items and try again.": "シェルフがいっぱいです。項目を削除してやり直してください。",
+    "Couldn’t add the dropped items.": "ドロップした項目を追加できませんでした。", "Couldn’t paste from the clipboard.": "クリップボードからペーストできませんでした。",
+    "Add files to File Shelf": "ファイルシェルフにファイルを追加", "Couldn’t add the selected files.": "選択したファイルを追加できませんでした。",
+    "Copied to the clipboard.": "クリップボードにコピーしました。", "Couldn’t copy this item.": "この項目をコピーできませんでした。",
+    "Couldn’t open this item.": "この項目を開けませんでした。", "Couldn’t show this item.": "この項目を表示できませんでした。",
+    "Drag all": "すべてドラッグ",
+    "Show in Finder": "Finder で表示", "Show in File Explorer": "エクスプローラーで表示", "Show in Folder": "フォルダで表示",
+    "Copy": "コピー", "Open": "開く", "Remove": "削除",
+    "Drop here to keep": "ここにドロップして一時保管",
+    "Files, folders, links, text, or images": "ファイル、フォルダ、リンク、テキスト、画像", "Files or folders": "ファイルまたはフォルダ",
+    "Paste": "ペースト", "Add files…": "ファイルを追加…", "Clear": "クリア", "Confirm clear": "クリアを確定", "{n} items": "{n} 件",
+    "Keep window on top": "ウィンドウを最前面に固定", "Unpin window": "最前面固定を解除", "Couldn’t update always on top.": "最前面固定を変更できませんでした。",
+  },
+  ko: {
+    "File Shelf": "파일 선반", "Image": "이미지", "Text": "텍스트", "Formatted text": "서식 있는 텍스트", "Empty text": "빈 텍스트",
+    "Moved or deleted": "이동되었거나 삭제됨", "Folder": "폴더", "Link": "링크",
+    "{n} chars": "{n}자", "Release to add to shelf": "놓아서 선반에 추가",
+    "Files stay on the shelf until you quit.": "파일은 앱을 종료할 때까지 유지됩니다.",
+    "Couldn’t save the shelf. Items stay until you quit.": "선반을 저장할 수 없습니다. 항목은 앱을 종료할 때까지 유지됩니다.",
+    "Nothing to add.": "추가할 항목이 없습니다.", "The shelf is full. Remove some items and try again.": "선반이 가득 찼습니다. 일부 항목을 제거하고 다시 시도하세요.",
+    "Couldn’t add the dropped items.": "드롭한 항목을 추가할 수 없습니다.", "Couldn’t paste from the clipboard.": "클립보드에서 붙여넣을 수 없습니다.",
+    "Add files to File Shelf": "파일 선반에 파일 추가", "Couldn’t add the selected files.": "선택한 파일을 추가할 수 없습니다.",
+    "Copied to the clipboard.": "클립보드에 복사했습니다.", "Couldn’t copy this item.": "이 항목을 복사할 수 없습니다.",
+    "Couldn’t open this item.": "이 항목을 열 수 없습니다.", "Couldn’t show this item.": "이 항목을 표시할 수 없습니다.",
+    "Drag all": "모두 드래그",
+    "Show in Finder": "Finder에서 보기", "Show in File Explorer": "파일 탐색기에서 보기", "Show in Folder": "폴더에서 보기",
+    "Copy": "복사", "Open": "열기", "Remove": "제거",
+    "Drop here to keep": "여기에 놓아 보관",
+    "Files, folders, links, text, or images": "파일, 폴더, 링크, 텍스트, 이미지", "Files or folders": "파일 또는 폴더",
+    "Paste": "붙여넣기", "Add files…": "파일 추가…", "Clear": "비우기", "Confirm clear": "비우기 확인", "{n} items": "{n}개 항목",
+    "Keep window on top": "창 항상 위에 고정", "Unpin window": "창 고정 해제", "Couldn’t update always on top.": "창 고정 상태를 변경할 수 없습니다.",
+  },
+};
+
+function resolveLanguage() {
+  for (const tag of navigator.languages || [navigator.language].filter(Boolean)) {
+    const lower = tag.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+    if (lower.startsWith("zh")) return "zh-Hans";
+    for (const code of ["ja", "ko", "en"]) if (lower.startsWith(code)) return code;
+  }
+  return "en";
+}
+
+const MESSAGES = STRINGS[resolveLanguage()] || {};
+const t = (key, values) => {
+  const raw = MESSAGES[key] ?? key;
+  return values ? raw.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "") : raw;
+};
+
+const TITLE = t("File Shelf");
+const MIME = {
+  text: "text/plain", html: "text/html", markdown: "text/markdown",
+  uri: "text/uri-list", files: "application/x-mygo-file-list", png: "image/png",
+};
+const SUPPORTED_FORMATS = Object.values(MIME);
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+// Host limits: one drag carries 64 items / 8 MiB, one render 16 MiB of drag
+// bytes, one SQLite execution 1 MiB, and one instance 8 cached images.
+const LIMIT = 64, MAX_BYTES = 8 << 20, RENDER_DRAG_BYTES = 16 << 20, CHUNK = 512 << 10, PREVIEWS = 8;
+const PANEL_WIDTH = 348, PANEL_HEIGHT = 456;
+const TRAY_ICON = "mdi:tray-arrow-down";
+const KIND_ICONS = {
+  file: "mdi:file-outline", folder: "mdi:folder-outline",
+  image: "mdi:image-outline", link: "mdi:link-variant", text: "mdi:text",
+};
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp)$/i;
+const CAPABILITIES = {
+  panel: "render.panel.transfer", notch: "render.notch.transfer", fileDrag: "render.fileDrag",
+  hover: "render.transferDragOver", paste: "navigator.clipboard.paste", image: "image.load", files: "files",
+  retain: "files.retain", sqlite: "sqlite", shell: "shell", fileIcon: "shell.fileIcon", topmost: "panel.setAlwaysOnTop",
+};
+const PASTE_KEY = $metrix.platform === "darwin" ? "⌘V" : "Ctrl+V";
+const COPY_KEY = $metrix.platform === "darwin" ? "⌘C" : "Ctrl+C";
+const REVEAL_LABEL = {darwin: t("Show in Finder"), windows: t("Show in File Explorer")}[$metrix.platform] || t("Show in Folder");
+
+// === 2. Pure Data & Formatting Helpers ===
+const decodeText = data => data ? decoder.decode(data) : "";
+const parseLines = data => decodeText(data).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
+const baseName = path => path.split(/[\\/]/).filter(Boolean).pop() || path;
+const sortByNewest = list => list.sort((a, b) => b.pos - a.pos);
+const entryDragBytes = entry => entry.reps.reduce((sum, rep) => sum + rep.data.byteLength, 0);
+const hasImagePreview = entry => entry.kind === "image" || entry.kind === "file" && !entry.folder && !entry.missing && IMAGE_EXT.test(entry.path);
+const iconKey = entry => entry.folder ? "folder:" + entry.path : "file:" + (entry.path.match(/\.[^.\\/]+$/)?.[0] || "").toLowerCase();
+
+function webURL(value) {
+  if (!/^https?:\/\/[^\s]+$/i.test(value)) return "";
+  try { return new URL(value).hostname ? value : ""; } catch { return ""; }
+}
+
+function fileURL(path) {
+  const slash = $metrix.platform === "windows" ? path.replaceAll("\\", "/") : path;
+  const absolute = slash.startsWith("/") ? slash : "/" + slash;
+  return "file://" + absolute.split("/").map(part => encodeURIComponent(part)).join("/").replace(/^\/([a-z])%3A\//i, "/$1:/");
+}
+
+function pathOf(url) {
+  try {
+    let path = decodeURIComponent(new URL(url).pathname);
+    if ($metrix.platform === "windows") path = path.replace(/^\/([a-z]:)/i, "$1").replaceAll("/", "\\");
+    return path.length > 1 ? path.replace(/[\\/]+$/, "") : path;
+  } catch { return ""; }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  let value = bytes, unit = -1;
+  do { value /= 1024; unit++; } while (value >= 1024 && unit < 3);
+  return (value < 10 ? value.toFixed(1) : Math.round(value)) + " " + ["KB", "MB", "GB", "TB"][unit];
+}
+
+function pngSize(data) {
+  const bytes = new Uint8Array(data);
+  if (bytes.length < 24) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return {width: view.getUint32(16), height: view.getUint32(20)};
+}
+
+function fileEntry(path) {
+  return {
+    kind: "file", path, label: baseName(path), sig: "f:" + path, bytes: 0,
+    reps: [{type: MIME.files, data: encoder.encode(fileURL(path))}],
+  };
+}
+
+function inlineEntry(data) {
+  const snippet = decodeText(data[MIME.text] || data[MIME.markdown]);
+  const link = parseLines(data[MIME.uri]).find(value => !/^file:/i.test(value)) || (!data[MIME.png] && webURL(snippet.trim()));
+  if (link && !data[MIME.uri]) data[MIME.uri] = encoder.encode(link);
+  if (link && !data[MIME.text]) data[MIME.text] = encoder.encode(link);
+  const kind = data[MIME.png] ? "image" : link ? "link" : "text";
+  const reps = Object.entries(data).map(([type, body]) => ({type, data: body}));
+  const flat = snippet.trim().replace(/\s+/g, " ");
+  return {
+    kind, reps, bytes: reps.reduce((sum, rep) => sum + rep.data.byteLength, 0),
+    label: {
+      image: t("Image"),
+      link: link && link.replace(/^https?:\/\//i, ""),
+      text: flat.slice(0, 180) || (data[MIME.html] ? t("Formatted text") : t("Empty text")),
+    }[kind],
+    sig: kind === "link" ? "l:" + link : kind === "text" ? "t:" + snippet : null,
+    dimensions: kind === "image" ? pngSize(data[MIME.png]) : null,
+    chars: [...snippet].length,
+    link,
+  };
+}
+
+// One transfer item becomes one entry, except that every referenced file stands alone.
+function entriesFor(reps) {
+  const data = Object.fromEntries(reps.map(({type, data: body}) => [type, body]));
+  const urls = [...parseLines(data[MIME.files]), ...parseLines(data[MIME.uri])].filter(value => /^file:/i.test(value));
+  const paths = [...new Set(urls.map(pathOf).filter(Boolean))];
+  return paths.length ? paths.map(fileEntry) : [inlineEntry(data)];
+}
+
+// Every card answers "what is it" first, then one fact; the panel and notch share the title.
+function cardTitle(entry) {
+  return {image: t("Image"), text: t("Text")}[entry.kind] || entry.label;
+}
+
+function cardMeta(entry) {
+  if (entry.kind === "file") {
+    if (entry.missing) return t("Moved or deleted");
+    return entry.folder ? t("Folder") : entry.size != null ? formatSize(entry.size) : " ";
+  }
+  if (entry.kind === "image") return entry.dimensions ? `${entry.dimensions.width} × ${entry.dimensions.height}` : "PNG";
+  if (entry.kind === "link") return t("Link");
+  return t("{n} chars", {n: entry.chars});
+}
+
+const cardTooltip = entry => entry.path || entry.link || entry.label;
+
+// === 3. Persistence Layer (SQLite chunks + retained file grants) ===
+const shelfStore = (() => {
+  let db = null;
+
+  async function readRep(id, rep, size) {
+    const out = new Uint8Array(size);
+    for (let seq = 0; seq * CHUNK < size || seq === 0; seq++) {
+      const data = await db.prepare("SELECT data FROM chunks WHERE entry = ? AND rep = ? AND seq = ?").bind(id, rep, seq).first("data");
+      if (data == null) throw new Error("missing chunk");
+      out.set(new Uint8Array(data), seq * CHUNK);
+    }
+    return out.buffer;
+  }
+
+  return {
+    async open(enabled) {
+      if (!enabled) return;
+      try {
+        const conn = await $metrix.sqlite.open("shelf");
+        await conn.prepare("CREATE TABLE IF NOT EXISTS entries (id INTEGER PRIMARY KEY, pos INTEGER NOT NULL, meta TEXT NOT NULL)").run();
+        await conn.prepare("CREATE TABLE IF NOT EXISTS chunks (entry INTEGER NOT NULL, rep INTEGER NOT NULL, seq INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (entry, rep, seq))").run();
+        await conn.prepare("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+        // Chunks are written before their entry row, so an interrupted save leaves only orphans.
+        await conn.prepare("DELETE FROM chunks WHERE entry NOT IN (SELECT id FROM entries)").run();
+        db = conn;
+      } catch { db = null; }
+    },
+    async restore() {
+      if (!db) return {entries: [], nextID: 0, nextPos: 0};
+      const rows = (await db.prepare("SELECT id, pos, meta FROM entries ORDER BY pos DESC").all()).results;
+      const restored = [];
+      let nextID = 0, nextPos = 0;
+      for (const row of rows) {
+        try {
+          const meta = JSON.parse(row.meta);
+          let entry;
+          if (meta.path) {
+            entry = fileEntry(meta.path);
+          } else {
+            const data = {};
+            for (const [rep, type] of meta.types.entries()) data[type] = await readRep(row.id, rep, meta.sizes[rep]);
+            entry = inlineEntry(data);
+          }
+          restored.push(Object.assign(entry, {id: row.id, pos: row.pos}));
+        } catch {}
+        nextID = Math.max(nextID, row.id);
+        nextPos = Math.max(nextPos, row.pos);
+      }
+      return {entries: sortByNewest(restored), nextID, nextPos};
+    },
+    async save(list, canRetain) {
+      if (!db || !list.length) return {saved: true, retainedFiles: true};
+      const files = list.filter(entry => entry.kind === "file");
+      let retainedFiles = !files.length;
+      if (files.length && canRetain) {
+        try { await $metrix.files.retain(files.map(entry => entry.path)); retainedFiles = true; } catch {}
+      }
+      try {
+        for (const entry of list) {
+          if (entry.kind === "file" && !retainedFiles) continue;
+          const reps = entry.kind === "file" ? [] : entry.reps;
+          for (const [rep, {data}] of reps.entries()) {
+            const bytes = new Uint8Array(data);
+            for (let seq = 0; seq * CHUNK < bytes.length || seq === 0; seq++) {
+              await db.prepare("INSERT OR REPLACE INTO chunks VALUES (?, ?, ?, ?)").bind(entry.id, rep, seq, bytes.subarray(seq * CHUNK, (seq + 1) * CHUNK)).run();
+            }
+          }
+          const meta = entry.kind === "file" ? {path: entry.path} : {types: reps.map(rep => rep.type), sizes: reps.map(rep => rep.data.byteLength)};
+          await db.prepare("INSERT OR REPLACE INTO entries VALUES (?, ?, ?)").bind(entry.id, entry.pos, JSON.stringify(meta)).run();
+        }
+        return {saved: true, retainedFiles};
+      } catch {
+        return {saved: false, retainedFiles};
+      }
+    },
+    async updatePositions(list) {
+      if (!db || !list.length) return true;
+      try {
+        for (const entry of list) await db.prepare("UPDATE entries SET pos = ? WHERE id = ?").bind(entry.pos, entry.id).run();
+        return true;
+      } catch { return false; }
+    },
+    async remove(list, canRetain) {
+      const files = list.filter(entry => entry.kind === "file").map(entry => entry.path);
+      if (files.length && canRetain) {
+        try { await $metrix.files.release(files); } catch {}
+      }
+      if (!db) return true;
+      try {
+        for (const entry of list) {
+          await db.prepare("DELETE FROM entries WHERE id = ?").bind(entry.id).run();
+          await db.prepare("DELETE FROM chunks WHERE entry = ?").bind(entry.id).run();
+        }
+        return true;
+      } catch { return false; }
+    },
+    async readMeta(key) {
+      if (!db) return null;
+      try { return await db.prepare("SELECT value FROM meta WHERE key = ?").bind(key).first("value"); } catch { return null; }
+    },
+    async writeMeta(key, value) {
+      if (!db) return;
+      try { await db.prepare("INSERT OR REPLACE INTO meta VALUES (?, ?)").bind(key, value).run(); } catch {}
+    },
+  };
+})();
+
+// === 4. State & Actions ===
+const support = {};
+const fileIcons = new Map();
+const notice = {text: "", tone: "info", seq: 0};
+let entries = [], selected = null, nextID = 0, nextPos = 0;
+let panelState = {open: false, mode: null, alwaysOnTop: false, alwaysOnTopSupported: false};
+let copySeq = 0, hovering = false, ready = null, importing = false, enriching = false, topmostSynced = false;
+let clearTimer = null;
+
+const canPick = () => typeof $metrix.showOpenDialog === "function";
+const canOpen = entry => Boolean(support.shell && !entry.missing && (entry.kind === "file" || entry.kind === "link"));
+const canReveal = entry => Boolean(support.shell && entry.kind === "file" && !entry.missing);
+const canDrag = entry => !entry.missing && Boolean(entry.kind === "file" ? support.fileDrag : support.panel);
+const previewTargets = () => new Set(entries.filter(hasImagePreview).slice(0, support.image ? PREVIEWS : 0));
+
+function notify(text, transient = false, tone = "info") {
+  notice.text = text;
+  notice.tone = tone;
+  const seq = ++notice.seq;
+  if (transient) setTimeout(() => { if (notice.seq === seq) { notice.text = ""; $metrix.invalidate(); } }, 2500);
+}
+
+function clearNotice() {
+  notice.seq++;
+  notice.text = "";
+}
+
+function select(entry) {
+  selected = entry && entries.includes(entry) ? entry : null;
+  clearNotice();
+}
+
+function load() {
+  ready ??= (async () => {
+    await Promise.all(Object.entries(CAPABILITIES).map(async ([key, capability]) => {
+      support[key] = await $metrix.caniuse(capability);
+    }));
+    await shelfStore.open(support.sqlite);
+    try {
+      const restored = await shelfStore.restore();
+      entries = restored.entries;
+      nextID = restored.nextID;
+      nextPos = restored.nextPos;
+    } catch {}
+    scheduleEnrich();
+  })();
+  return ready;
+}
+
+async function syncPanel(incoming, notifyChange = false) {
+  await load();
+  const prev = {topmost: support.topmost, mode: panelState.mode, pin: Boolean(panelState.alwaysOnTop), open: Boolean(panelState.open)};
+  support.topmost = await $metrix.caniuse(CAPABILITIES.topmost);
+  if (incoming && typeof incoming === "object") {
+    panelState = {...panelState, ...incoming};
+  } else if (typeof $metrix.panel?.state === "function") {
+    try { panelState = await $metrix.panel.state(); } catch {}
+  }
+  if (!topmostSynced && support.topmost && typeof $metrix.panel?.setAlwaysOnTop === "function") {
+    if (await shelfStore.readMeta("defaultAlwaysOnTop")) {
+      topmostSynced = true;
+    } else {
+      try {
+        if (!panelState.alwaysOnTop) panelState = await $metrix.panel.setAlwaysOnTop(true);
+        topmostSynced = true;
+        await shelfStore.writeMeta("defaultAlwaysOnTop", "1");
+      } catch {}
+    }
+  }
+  if (notifyChange && (support.topmost !== prev.topmost || panelState.mode !== prev.mode ||
+      Boolean(panelState.alwaysOnTop) !== prev.pin || Boolean(panelState.open) !== prev.open)) {
+    $metrix.invalidate();
+  }
+}
+
+async function toggleAlwaysOnTop() {
+  if (typeof $metrix.panel?.setAlwaysOnTop !== "function") return;
+  try {
+    panelState = await $metrix.panel.setAlwaysOnTop(!panelState.alwaysOnTop);
+    topmostSynced = true;
+    await shelfStore.writeMeta("defaultAlwaysOnTop", "1");
+  } catch {
+    notify(t("Couldn’t update always on top."), false, "error");
+  }
+  $metrix.invalidate();
+}
+
+async function addEntries(batch) {
+  await load();
+  if (!batch.length) return notify(t("Nothing to add."), true);
+  const fresh = [], moved = [];
+  for (const entry of batch) {
+    const existing = entry.sig && [...entries, ...fresh].find(other => other.sig === entry.sig);
+    if (!existing) fresh.push(entry);
+    else if (!fresh.includes(existing) && !moved.includes(existing)) moved.push(existing);
+  }
+  const bytes = [...entries, ...fresh].reduce((sum, entry) => sum + entry.bytes, 0);
+  if (entries.length + fresh.length > LIMIT || bytes > MAX_BYTES) {
+    return notify(t("The shelf is full. Remove some items and try again."), false, "error");
+  }
+  for (const entry of [...moved, ...fresh]) entry.pos = ++nextPos;
+  for (const entry of fresh) entry.id = ++nextID;
+  if (fresh.length || moved.length) cancelClear();
+  entries = sortByNewest([...entries, ...fresh]);
+  clearNotice();
+  scheduleEnrich();
+  const {saved, retainedFiles} = await shelfStore.save(fresh, support.retain);
+  if (!saved || !await shelfStore.updatePositions(moved)) {
+    notify(t("Couldn’t save the shelf. Items stay until you quit."), false, "error");
+  } else if (!retainedFiles) {
+    notify(t("Files stay on the shelf until you quit."), true);
+  }
+}
+
+function handleTransferDrop(event) {
+  hovering = false;
+  if (event.failed) return notify(t("Couldn’t add the dropped items."), false, "error");
+  return addEntries(event.items.flatMap(entriesFor));
+}
+
+function handleFileDrop(event) {
+  hovering = false;
+  if (event.kind === "files") return addEntries(event.paths.map(fileEntry));
+}
+
+async function importItems(read, failure) {
+  // A native dialog or clipboard read can settle after its hook times out.
+  if (importing) return;
+  importing = true;
+  try {
+    const batch = await read();
+    if (batch) await addEntries(batch);
+  } catch {
+    notify(failure, false, "error");
+  } finally {
+    importing = false;
+    $metrix.invalidate();
+  }
+}
+
+function pasteFromClipboard() {
+  return importItems(async () => {
+    const items = await navigator.clipboard.paste();
+    const reps = await Promise.all(items.map(item =>
+      Promise.all(item.types.map(async type => ({type, data: await (await item.getType(type)).arrayBuffer()})))));
+    return reps.flatMap(entriesFor);
+  }, t("Couldn’t paste from the clipboard."));
+}
+
+function pickFiles() {
+  return importItems(async () => {
+    const paths = await $metrix.showOpenDialog({title: t("Add files to File Shelf"), multiple: true});
+    return paths.length ? paths.map(fileEntry) : null;
+  }, t("Couldn’t add the selected files."));
+}
+
+async function copyEntry(entry = selected || entries[0]) {
+  if (!entry) return;
+  const seq = ++copySeq;
+  try {
+    await navigator.clipboard.write([new ClipboardItem(Object.fromEntries(entry.reps.map(({type, data}) => [type, data])))]);
+    if (seq === copySeq) notify(t("Copied to the clipboard."), true);
+  } catch {
+    if (seq === copySeq) notify(t("Couldn’t copy this item."), false, "error");
+  } finally {
+    $metrix.invalidate();
+  }
+}
+
+async function openEntry(entry = selected || entries[0]) {
+  if (!entry) return;
+  try {
+    if (entry.kind === "file" && support.shell) await $metrix.openPath(entry.path);
+    else if (entry.kind === "link" && support.shell) await $metrix.openURL(entry.link);
+    else await copyEntry(entry);
+  } catch {
+    notify(t("Couldn’t open this item."), false, "error");
+  }
+}
+
+async function revealEntry(entry) {
+  try { await $metrix.showItemInFolder(entry.path); }
+  catch { notify(t("Couldn’t show this item."), false, "error"); }
+}
+
+function removeEntry(entry = selected) {
+  if (entry && entries.includes(entry)) return removeEntries([entry]);
+}
+
+async function removeEntries(removed) {
+  cancelClear();
+  entries = entries.filter(entry => !removed.includes(entry));
+  if (selected && removed.includes(selected)) select(null);
+  if (!await shelfStore.remove(removed, support.retain)) {
+    notify(t("Couldn’t save the shelf. Items stay until you quit."), false, "error");
+  }
+}
+
+function cancelClear() {
+  clearTimeout(clearTimer);
+  clearTimer = null;
+}
+
+// The second press confirms the collection shown when Clear was first pressed.
+function requestClear() {
+  if (clearTimer !== null) {
+    clearNotice();
+    return removeEntries(entries);
+  }
+  clearTimer = setTimeout(() => {
+    clearTimer = null;
+    $metrix.invalidate();
+  }, 3000);
+}
+
+function moveSelection(step) {
+  if (!entries.length) return;
+  const index = entries.indexOf(selected);
+  const start = index < 0 ? 0 : index;
+  select(entries[Math.max(0, Math.min(entries.length - 1, start + step))]);
+}
+
+// Background enrichment runs detached from input hooks so hook cancellation cannot drop it.
+function scheduleEnrich() {
+  if (enriching) return;
+  enriching = true;
+  setTimeout(enrichEntries, 0);
+}
+
+async function readFileBytes(path, size) {
+  const out = new Uint8Array(size);
+  for (let offset = 0; offset < size; offset += 1 << 20) {
+    out.set(await $metrix.files.read(path, {offset, length: Math.min(1 << 20, size - offset)}), offset);
+  }
+  return out;
+}
+
+async function enrichEntries() {
+  try {
+    for (;;) {
+      const targets = previewTargets();
+      // Previews outside the newest eight are released by the next render; reload them if they return.
+      for (const entry of entries) if (!targets.has(entry)) delete entry.preview;
+      const describe = support.files && entries.find(entry => entry.kind === "file" && !entry.described);
+      const icon = support.fileIcon && entries.find(entry => entry.kind === "file" && entry.described && !entry.missing && !fileIcons.has(iconKey(entry)));
+      const preview = [...targets].find(entry => entry.preview === undefined && (entry.kind === "image" || entry.described));
+      const entry = describe || icon || preview;
+      if (!entry) break;
+      if (entry === describe) {
+        try {
+          const info = await $metrix.files.stat(entry.path);
+          Object.assign(entry, {folder: info.type === "directory", size: info.size, missing: false});
+        } catch { entry.missing = true; }
+        entry.described = true;
+      } else if (entry === icon) {
+        const key = iconKey(entry);
+        try { fileIcons.set(key, await $metrix.system("shell.fileIcon", {path: entry.path, size: 64})); } catch { fileIcons.set(key, null); }
+      } else {
+        try {
+          const data = entry.kind === "image" ? entry.reps.find(rep => rep.type === MIME.png).data
+            : entry.size <= MAX_BYTES ? await readFileBytes(entry.path, entry.size) : null;
+          entry.preview = data ? (await $metrix.image.load(data)).src : null;
+        } catch { entry.preview = null; }
+      }
+      if (entries.includes(entry)) $metrix.invalidate();
+    }
+  } finally {
+    enriching = false;
+  }
+}
+
+// === 5. Pure UI Views ===
+const renderIcon = (name, size, color = "textMuted") =>
+  h("Icon", {name, width: size, height: size, fontSize: size, textColor: color, shrink: 0});
+
+function iconAction(key, label, name, onClick, {tooltip = label, size = 15, color = "textMuted"} = {}) {
+  return h("ButtonBase", {key, label, tooltip, width: 26, height: 26, radius: 7, alignItems: "center", justify: "center",
+      shrink: 0, focusRingColor: "text", onClick, tw: "hover:bg-surfaceHover active:opacity-70"},
+    renderIcon(name, size, color));
+}
+
+function dragProps(entry, dragBudget) {
+  if (!canDrag(entry)) return {};
+  const bytes = entryDragBytes(entry);
+  if (dragBudget.bytes + bytes > RENDER_DRAG_BYTES) return {};
+  dragBudget.bytes += bytes;
+  return {dragData: {items: [entry.reps]}, cursor: "grab"};
+}
+
+function dragAllButton(compact, dragBudget) {
+  const list = entries.filter(canDrag);
+  const bytes = list.reduce((sum, entry) => sum + entryDragBytes(entry), 0);
+  if (list.length < 2 || dragBudget.bytes + bytes > RENDER_DRAG_BYTES) return null;
+  dragBudget.bytes += bytes;
+  const label = t("Drag all");
+  const drag = {dragData: {items: list.map(entry => entry.reps)}};
+  if (compact) {
+    return h("ButtonBase", {key: "drag-all", label, height: 24, paddingX: 8, radius: 7, alignItems: "center", justify: "center", cursor: "grab",
+        focusRingColor: "#ffffff", hover: {background: "#ffffff18"}, pressed: {opacity: 0.7}, ...drag},
+      h("Row", {gap: 5, alignItems: "center"},
+        renderIcon("mdi:drag", 14, "#ffffff"),
+        h("Text", {singleLine: true, fontSize: 12, textColor: "#ffffff"}, label)));
+  }
+  return h("ButtonBase", {key: "drag-all", label, height: 32, paddingX: 12, radius: 10, fillWidth: true, cursor: "grab",
+      background: "text", alignItems: "center", justify: "center", focusRingColor: "text", tw: "hover:opacity-90 active:opacity-80", ...drag},
+    h("Row", {gap: 6, alignItems: "center", justify: "center"},
+      renderIcon("mdi:drag", 16, "background"),
+      h("Text", {singleLine: true, fontSize: 12.5, fontWeight: 600, textColor: "background"}, label)));
+}
+
+// The same key keeps keyboard focus on the control while it switches to the confirm state.
+function clearAction(compact) {
+  const armed = clearTimer !== null;
+  const label = t(armed ? "Confirm clear" : "Clear");
+  if (!compact && !armed) return iconAction("clear", label, "mdi:trash-can-outline", requestClear);
+  return h("ButtonBase", {key: "clear", label, height: compact ? 24 : 26, paddingX: 8, radius: 7, alignItems: "center", justify: "center", shrink: 0,
+      focusRingColor: compact ? "#ffffff" : "text", onClick: requestClear,
+      ...(compact ? {hover: {background: "#ffffff18"}, pressed: {opacity: 0.7}} : {tw: "hover:bg-surfaceHover active:opacity-70"})},
+    h("Text", {singleLine: true, fontSize: 12, fontWeight: armed ? 600 : 400, textColor: armed ? "danger" : compact ? "#ffffff" : "text"}, label));
+}
+
+function contextMenuItems(entry) {
+  return [
+    {label: t("Copy"), onClick: () => copyEntry(entry)},
+    ...(canOpen(entry) ? [{label: t("Open"), onClick: () => openEntry(entry)}] : []),
+    ...(canReveal(entry) ? [{label: REVEAL_LABEL, onClick: () => revealEntry(entry)}] : []),
+    {separator: true},
+    {label: t("Remove"), onClick: () => removeEntry(entry)},
+  ];
+}
+
+const glyphName = entry => entry.kind === "file" ? KIND_ICONS[entry.folder ? "folder" : "file"] : KIND_ICONS[entry.kind];
+
+function notchPreview(entry, size, previews) {
+  if (entry.preview && previews.has(entry)) return h("Image", {src: entry.preview, width: size, height: size, radius: 6, fit: "cover"});
+  const icon = entry.kind === "file" && !entry.missing && fileIcons.get(iconKey(entry));
+  if (icon) return h("Image", {src: icon, width: size, height: size, fit: "contain"});
+  return h("Column", {width: size, height: size, radius: 6, background: "#ffffff14", alignItems: "center", justify: "center"},
+    renderIcon(glyphName(entry), Math.round(size * .55), "#ffffffcc"));
+}
+
+function cardPreview(entry, previews) {
+  if (entry.preview && previews.has(entry)) {
+    return h("Image", {src: entry.preview, fillWidth: true, height: 56, fit: "cover", radius: 8, clip: true, background: "surfaceHover"});
+  }
+  if (entry.kind === "text") {
+    return h("Box", {fillWidth: true, height: 56, radius: 8, paddingX: 8, paddingY: 5, background: "surfaceHover", clip: true, alignItems: "start", justify: "start"},
+      h("Text", {fontSize: 11, tw: "line-clamp-3 leading-[1.3]", textColor: "text"}, entry.label));
+  }
+  const icon = entry.kind === "file" && !entry.missing && fileIcons.get(iconKey(entry));
+  return h("Box", {fillWidth: true, height: 56, alignItems: "center", justify: "center"},
+    icon ? h("Image", {src: icon, width: 44, height: 44, fit: "contain"})
+      : h("Box", {width: 44, height: 44, radius: 10, background: "surfaceHover", alignItems: "center", justify: "center"},
+          renderIcon(glyphName(entry), 22, entry.missing ? "warning" : "textMuted")));
+}
+
+function shelfCard(entry, previews, dragBudget) {
+  const active = selected === entry;
+  return h("Box", {key: "card-" + entry.id, fillWidth: true},
+    h("ButtonBase", {fillWidth: true, padding: 6, radius: 12, label: entry.label, tooltip: cardTooltip(entry), current: active ? "item" : "none",
+        background: active ? "surfaceHover" : "surface", borderWidth: 1, borderColor: active ? "text" : "#00000000",
+        focusRingColor: "text", tw: active ? "active:opacity-85" : "hover:bg-surfaceHover active:opacity-85", onClick: () => select(entry), onDoubleClick: () => openEntry(entry),
+        contextMenu: contextMenuItems(entry), ...dragProps(entry, dragBudget)},
+      h("Column", {gap: 6, alignItems: "center", fillWidth: true, ...(entry.missing ? {opacity: 0.55} : {})},
+        cardPreview(entry, previews),
+        h("Column", {gap: 1, fillWidth: true, paddingX: 2},
+          h("Text", {singleLine: true, ellipsis: "…", fontSize: 11.5, fontWeight: 500, textAlign: "center", fillWidth: true,
+            textColor: entry.missing ? "textMuted" : "text"}, cardTitle(entry)),
+          h("Text", {singleLine: true, ellipsis: "…", fontSize: 11, textAlign: "center", fillWidth: true,
+            textColor: entry.missing ? "warning" : "textMuted", tw: "tabular-nums"}, cardMeta(entry))))),
+    // Only the selected card shows its remove button, keeping the grid quiet while the action stays one click away.
+    active ? h("ButtonBase", {key: "remove-" + entry.id, absolute: true, top: 3, right: 3, width: 20, height: 20, radius: 10,
+        alignItems: "center", justify: "center", label: t("Remove"), tooltip: t("Remove"),
+        background: "background", borderWidth: 1, borderColor: "border", focusRingColor: "text",
+        tw: "hover:opacity-80 active:opacity-60", onClick: () => removeEntry(entry)},
+      renderIcon("mdi:close", 12, "text")) : null);
+}
+
+function notchCard(entry, previews, dragBudget) {
+  return h("ButtonBase", {key: "tile-" + entry.id, padding: 6, radius: 10, fillWidth: true, label: entry.label, tooltip: cardTooltip(entry),
+      focusRingColor: "#ffffff", hover: {background: "#ffffff14"}, pressed: {opacity: 0.75}, onDoubleClick: () => openEntry(entry),
+      contextMenu: contextMenuItems(entry), ...dragProps(entry, dragBudget)},
+    h("Column", {gap: 4, alignItems: "center", fillWidth: true},
+      notchPreview(entry, 44, previews),
+      h("Text", {singleLine: true, ellipsis: "…", fontSize: 11.5, fillWidth: true, paddingX: 2, textAlign: "center",
+        textColor: entry.missing ? "#ffffff73" : "#ffffff"}, cardTitle(entry))));
+}
+
+function emptyPill(key, label, iconName, onClick, shortcut) {
+  return h("ButtonBase", {key, label, tooltip: shortcut ? `${label} (${shortcut})` : label, height: 28, paddingX: 10, radius: 8,
+      background: "surfaceHover", alignItems: "center", justify: "center", focusRingColor: "text", tw: "hover:bg-surfacePressed active:opacity-80", onClick},
+    h("Row", {gap: 5, alignItems: "center"},
+      renderIcon(iconName, 14, "textMuted"),
+      h("Text", {fontSize: 12, fontWeight: 500, singleLine: true}, label),
+      shortcut ? h("Text", {fontSize: 10.5, textColor: "textMuted", singleLine: true}, shortcut) : null));
+}
+
+function emptyStage(compact) {
+  const status = hovering ? t("Release to add to shelf") : compact && notice.text ? notice.text : "";
+  const kinds = support.panel ? t("Files, folders, links, text, or images") : t("Files or folders");
+  const hasActions = !compact && (support.paste || canPick());
+  const borderColor = compact ? (hovering ? "#ffffff" : "#ffffff47") : (hovering ? "text" : "border");
+  const background = compact ? (hovering ? "#ffffff1a" : "#ffffff0a") : (hovering ? "surfaceHover" : "surface");
+  const iconBg = compact ? (hovering ? "#ffffff" : "#ffffff14") : (hovering ? "text" : "surfaceHover");
+  const iconColor = compact ? (hovering ? "#000000" : "#ffffff") : (hovering ? "background" : "textMuted");
+  return h("Column", {key: "empty", gap: compact ? 8 : 12, paddingX: compact ? 16 : 20, paddingY: compact ? 12 : 24,
+      radius: 12, fillWidth: true, ...(compact ? {height: 116} : {grow: 1, minHeight: 0}), justify: "center", alignItems: "center",
+      borderStyle: "dashed", borderWidth: 1, borderColor, background},
+    h("Box", {width: compact ? 36 : 44, height: compact ? 36 : 44, radius: compact ? 18 : 22,
+        background: iconBg, alignItems: "center", justify: "center"},
+      renderIcon(TRAY_ICON, compact ? 18 : 22, iconColor)),
+    // The status line replaces the headline and hides the hint so the text block never changes height.
+    h("Column", {gap: 3, alignItems: "center", fillWidth: true},
+      h("Text", {singleLine: true, ellipsis: "…", textAlign: "center", fillWidth: true, fontSize: compact ? 12.5 : 13.5, fontWeight: 600,
+        textColor: compact ? "#ffffff" : "text"}, status || t("Drop here to keep")),
+      h("Text", {singleLine: true, ellipsis: "…", textAlign: "center", fillWidth: true, fontSize: compact ? 11.5 : 12,
+        textColor: compact ? "#ffffff99" : "textMuted", opacity: status ? 0 : 1}, kinds)),
+    hasActions ? h("Row", {key: "empty-actions", gap: 8, height: 32, alignItems: "center", justify: "center",
+        opacity: hovering ? 0 : 1, ignoreInput: hovering},
+      support.paste ? emptyPill("empty-paste", t("Paste"), "mdi:content-paste", pasteFromClipboard, PASTE_KEY) : null,
+      canPick() ? emptyPill("empty-pick", t("Add files…"), "mdi:folder-open-outline", pickFiles) : null) : null);
+}
+
+function dropTargetProps() {
+  const hover = {onDragOver: event => { hovering = !!event.over; }};
+  if (support.panel) return {transferFormats: SUPPORTED_FORMATS, onTransferDrop: handleTransferDrop, ...(support.hover ? hover : {})};
+  return {dropFiles: true, onDrop: handleFileDrop, ...hover};
+}
+
+function panelHeader(count) {
+  const showPin = panelState.mode === "window" && (support.topmost || panelState.alwaysOnTop);
+  const pinned = Boolean(panelState.alwaysOnTop);
+  const actions = [
+    count && support.paste ? iconAction("header-paste", t("Paste"), "mdi:content-paste", pasteFromClipboard, {tooltip: `${t("Paste")} (${PASTE_KEY})`}) : null,
+    count && canPick() ? iconAction("header-pick", t("Add files…"), "mdi:plus", pickFiles, {size: 16}) : null,
+    count ? clearAction(false) : null,
+    showPin ? iconAction("header-pin", pinned ? t("Unpin window") : t("Keep window on top"),
+      pinned ? "mdi:pin" : "mdi:pin-outline", toggleAlwaysOnTop) : null,
+  ].filter(Boolean);
+  return h("Row", {key: "header", gap: 6, alignItems: "center", fillWidth: true, height: 28},
+    h("Text", {fontSize: 14, fontWeight: 650, singleLine: true}, TITLE),
+    count ? h("Box", {paddingX: 6, height: 18, radius: 9, background: "surface", alignItems: "center", justify: "center"},
+      h("Text", {fontSize: 11, fontWeight: 600, textColor: "textMuted", singleLine: true, tw: "tabular-nums"}, String(count))) : null,
+    h("Spacer", {}),
+    actions.length ? h("Row", {key: "header-actions", gap: 2, alignItems: "center", shrink: 0}, actions) : null);
+}
+
+function dropOverlay() {
+  return h("Column", {key: "drop-overlay", absolute: true, top: 0, left: 0, right: 0, bottom: 0, gap: 6,
+      alignItems: "center", justify: "center", radius: 12, borderWidth: 1, borderStyle: "dashed",
+      borderColor: "text", background: "surfaceHover", opacity: 0.94, ignoreInput: true},
+    renderIcon(TRAY_ICON, 20, "text"),
+    h("Text", {fontSize: 12.5, fontWeight: 600, textColor: "text", singleLine: true}, t("Release to add to shelf")));
+}
+
+function panelView(previews, env, dragBudget) {
+  const width = env?.viewport?.width || PANEL_WIDTH;
+  const cols = Math.max(3, Math.min(6, Math.floor((width - 28 + 8) / 106)));
+  const activeEntry = selected || entries[0] || null;
+  const shortcuts = {
+    ...(support.paste ? {"CmdOrCtrl+V": pasteFromClipboard} : {}),
+    ...(activeEntry && navigator.clipboard ? {"CmdOrCtrl+C": () => copyEntry(activeEntry), "Enter": () => openEntry(activeEntry)} : {}),
+    ...(selected ? {"Backspace": () => removeEntry(), "Delete": () => removeEntry()} : {}),
+    ...(entries.length ? {
+      "Left": () => moveSelection(-1), "Right": () => moveSelection(1),
+      "Up": () => moveSelection(-cols), "Down": () => moveSelection(cols),
+    } : {}),
+  };
+  // Cards claim the render's drag budget before the batch handle duplicates their bytes.
+  const stage = entries.length
+    ? h("Box", {key: "stage", fillWidth: true, grow: 1, minHeight: 0},
+        h("Scroll", {key: "grid", fill: true},
+          h("Grid", {columns: cols, gap: 8, fillWidth: true}, entries.map(entry => shelfCard(entry, previews, dragBudget)))),
+        hovering ? dropOverlay() : null)
+    : emptyStage(false);
+  const batchHandle = entries.length ? dragAllButton(false, dragBudget) : null;
+  return h("Column", {preferredWidth: PANEL_WIDTH, preferredHeight: PANEL_HEIGHT, fill: true, safeArea: true, padding: 14, gap: 12, autoFocus: true, focusRing: false, shortcuts, ...dropTargetProps()},
+    panelHeader(entries.length),
+    stage,
+    batchHandle ? h("Box", {key: "footer", fillWidth: true}, batchHandle) : null,
+    h("Toast", {key: "toast", open: Boolean(notice.text), title: notice.text, type: notice.tone, timeout: 2500, onClose: clearNotice}));
+}
+
+function notchView(previews, dragBudget) {
+  if (!entries.length) {
+    return h("Column", {key: "notch-empty", gap: 8, fillWidth: true}, emptyStage(true));
+  }
+  const grid = h("Scroll", {key: "notch-grid", minHeight: 84, maxHeight: 164, fillWidth: true},
+    h("Grid", {columns: 5, gap: 6, fillWidth: true}, entries.map(entry => notchCard(entry, previews, dragBudget))));
+  return h("Column", {key: "notch-body", gap: 8, fillWidth: true},
+    h("Row", {key: "notch-header", gap: 8, height: 24, alignItems: "center", fillWidth: true},
+      h("Text", {fontSize: 12, textColor: "#ffffff99", singleLine: true, ellipsis: "…", grow: 1, minWidth: 0, tw: "tabular-nums"}, notice.text || t("{n} items", {n: entries.length})),
+      h("Row", {gap: 4, alignItems: "center", shrink: 0},
+        dragAllButton(true, dragBudget),
+        clearAction(true))),
+    grid);
+}
+
+// === 6. Worker Entry ===
+export default {
+  async scheduled() {
+    await syncPanel();
+  },
+  async event(name, payload) {
+    if (name === "lifecycle" && payload?.type === "start") {
+      await syncPanel(null, true);
+      return;
+    }
+    if (name === "panel") {
+      // Recheck files whenever the full panel opens; they may have moved since.
+      if (payload?.mode) {
+        for (const entry of entries) if (entry.kind === "file") entry.described = false;
+        scheduleEnrich();
+      }
+      await syncPanel(payload, true);
+    }
+  },
+  render(env) {
+    const dragBudget = {bytes: 0};
+    const previews = previewTargets();
+    const count = entries.length;
+    const expanded = $metrix.outputs?.().notch === "expanded";
+    return {
+      tray: {title: count ? String(count) : "", icon: TRAY_ICON, tooltip: TITLE, dropFiles: true, onDrop: handleFileDrop},
+      panel: panelView(previews, env, dragBudget),
+      notch: {
+        compact: {
+          leading: renderIcon(TRAY_ICON, 15, "#ffffff"),
+          trailing: count ? h("Text", {singleLine: true, fontSize: 12, fontWeight: 600, textColor: "#ffffff", tw: "tabular-nums"}, String(count)) : null,
+        },
+        minimal: renderIcon(TRAY_ICON, 14, count ? "#ffffff" : "#ffffff73"),
+        ...(support.notch ? {transferFormats: SUPPORTED_FORMATS, onTransferDrop: handleTransferDrop} : {onFileDrop: handleFileDrop}),
+        expanded: expanded ? notchView(previews, dragBudget) : undefined,
+      },
+    };
+  },
+};
+  ]]></script>
+</bar>

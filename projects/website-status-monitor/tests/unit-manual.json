@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "tests": [
+    "old-catalog-cache-ignored",
+    "empty-state-neutral-not-green",
+    "empty-start-refresh-interval-no-network",
+    "custom-only-requests",
+    "network-failure-red-and-recovery",
+    "delete-last-site-empty-no-network",
+    "all-visible-titles-renamed"
+  ]
+}

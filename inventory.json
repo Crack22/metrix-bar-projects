@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T10:39:02.570564+00:00",
+  "app_version": "0.3.4",
+  "scope": "Source-only, public-repository preparation; no runtime/input/storage/secret exports",
+  "installed": [
+    {
+      "name": "TempMail.Best",
+      "title": "TempMail.Best",
+      "source_id": "tempmail",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "sha256": "0be15f1e67f6e900f948838b0266ae70dfd4bbd9d99afc12f1f9ac445e0cc629",
+      "bytes": 42346,
+      "source_type": "nonofficial-provenance-unconfirmed",
+      "official_exact_match": false,
+      "license_review": "declared-in-source",
+      "export_status": "quarantined-not-in-public-tree",
+      "path": null,
+      "security": "Hardcoded SECRET literal needs author clarification; no value is recorded here."
+    },
+    {
+      "name": "网站状态监控",
+      "title": "网站状态监控",
+      "source_id": "cloudflare-website-status",
+      "version": "1.2.1",
+      "license": "AGPL-3.0-only",
+      "sha256": "26f9da3e0119e6cc538c99faa7554f7ad702b5a06af1178813387fa5d1f41253",
+      "bytes": 22488,
+      "source_type": "custom-derived",
+      "official_exact_match": false,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/cloudflare-website-status/cloudflare-website-status.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "System Monitor",
+      "title": "System Monitor",
+      "source_id": "system-monitor",
+      "version": "2.1.2",
+      "license": "AGPL-3.0-only",
+      "sha256": "3f49532c3e63ade5aa877c9d881f20c134c42144fa0e6c9a907c723cb9bd6fd7",
+      "bytes": 96868,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/system-monitor/system-monitor.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "Email",
+      "title": "Email",
+      "source_id": "email",
+      "version": "2.1.2",
+      "license": "AGPL-3.0-only",
+      "sha256": "f104e2a5e311a1b79113b29e3e77b210979f7c1584842d0b106b36a9997f9af9",
+      "bytes": 41879,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/email/email.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "File Shelf",
+      "title": "File Shelf",
+      "source_id": "file-shelf",
+      "version": "1.2.0",
+      "license": "AGPL-3.0-only",
+      "sha256": "43141c5f52a852c0369d12ba526a2478d4aa434119e9014ca0e48aba29204ce0",
+      "bytes": 47997,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/file-shelf/file-shelf.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "行情看板 (多市场)",
+      "title": "行情看板 (多市场)",
+      "source_id": "stock-board",
+      "version": "1.2.0",
+      "license": null,
+      "sha256": "fa2e6a7efb1d10e644cc8953c2665556b3dae1df39165edc2c1857909538991d",
+      "bytes": 30013,
+      "source_type": "nonofficial-provenance-unconfirmed",
+      "official_exact_match": false,
+      "license_review": "missing-license-declaration-confirm-rights-before-publishing",
+      "export_status": "source-exported",
+      "path": "installed/stock-board/stock-board.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "Music",
+      "title": "Music",
+      "source_id": "music",
+      "version": "1.1.2",
+      "license": "AGPL-3.0-only",
+      "sha256": "22efb67434585ce9d77afa567e51966ba416a9a8205ca8d5b4ab8c2c01f9582e",
+      "bytes": 26978,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/music/music.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "本机端口",
+      "title": "本机端口",
+      "source_id": "local-ports",
+      "version": "1.2.0",
+      "license": null,
+      "sha256": "1382fef6d5860677e8fa2a83272645fef9edfe97aa79c7c2ec027e5999bd4b63",
+      "bytes": 13993,
+      "source_type": "nonofficial-provenance-unconfirmed",
+      "official_exact_match": false,
+      "license_review": "missing-license-declaration-confirm-rights-before-publishing",
+      "export_status": "source-exported",
+      "path": "installed/local-ports/local-ports.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "Weather",
+      "title": "Weather",
+      "source_id": "weather",
+      "version": "1.1.2",
+      "license": "AGPL-3.0-only",
+      "sha256": "0727ec4eee615dc1b916aa1ff9e5eb7c1088440709e75be5036f0f04b0263bf2",
+      "bytes": 30029,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/weather/weather.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "GitHub Repository",
+      "title": "GitHub Repository",
+      "source_id": "github-repo",
+      "version": "1.2.2",
+      "license": "AGPL-3.0-only",
+      "sha256": "99c482d57d66e84157f22f4a94b5db3b827f17a9a7b47ae15f22bcceca83463b",
+      "bytes": 46595,
+      "source_type": "official-catalog-exact",
+      "official_exact_match": true,
+      "license_review": "declared-in-source",
+      "export_status": "source-exported",
+      "path": "installed/github-repo/github-repo.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    },
+    {
+      "name": "日历",
+      "title": "日历",
+      "source_id": "calendar",
+      "version": "1.2.0",
+      "license": null,
+      "sha256": "ee5de13c80f0e0a26f6f72ecb7434b4196af17e5c5923dacdc8a1576af10eb1d",
+      "bytes": 7314,
+      "source_type": "nonofficial-provenance-unconfirmed",
+      "official_exact_match": false,
+      "license_review": "missing-license-declaration-confirm-rights-before-publishing",
+      "export_status": "source-exported",
+      "path": "installed/calendar/calendar.bar",
+      "security": "No credential-pattern or personal-target-list finding; source defaults only, no configured values."
+    }
+  ],
+  "projects": [
+    {
+      "id": "website-status-monitor",
+      "status": "source-build-tests-recovered",
+      "source_id": "cloudflare-website-status",
+      "version": "1.2.1",
+      "path": "projects/website-status-monitor",
+      "license": "AGPL-3.0-only",
+      "notes": [
+        "Archived from shared source only; original active files were not modified.",
+        "Active repair session may produce a later revision; snapshot is not a synchronization lock.",
+        "Portable path adjustments, if any, apply only to archived copies."
+      ],
+      "public_copy_changes": [
+        "Replaced legacy personal-host test references with reserved .invalid fixture domains.",
+        "Changed build and manual-test source paths to be relative to the archived project."
+      ],
+      "offline_tests": [
+        {
+          "command": "python3 build.py",
+          "passed": true,
+          "exit_code": 0
+        },
+        {
+          "command": "node test_manual.js",
+          "passed": true,
+          "exit_code": 0
+        },
+        {
+          "command": "node test-error-routing.js",
+          "passed": true,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "id": "netease-artist-updates",
+      "status": "in-development-not-installed-no-complete-source-release",
+      "path": "projects/netease-artist-updates",
+      "license": null,
+      "notes": [
+        "Historical source fragments observed; no completed installable dashboard claimed.",
+        "Do not read or interrupt the ongoing development session."
+      ]
+    }
+  ],
+  "excluded_file_classes": [
+    "deployment result JSON",
+    "actual inputs",
+    "storage",
+    "secrets",
+    "session transcripts",
+    "authentication/deployment helpers"
+  ],
+  "publication_notes": [
+    "Per-file licenses are retained. No blanket license is applied. Missing license declarations require rights confirmation before public redistribution."
+  ],
+  "security_review": {
+    "credential_exact_match_findings": 0,
+    "personal_host_test_files_sanitized": 3,
+    "runtime_values_exported": false,
+    "quarantined_sources": 1,
+    "missing_license_declarations": [
+      "stock-board",
+      "local-ports",
+      "calendar"
+    ]
+  }
+}

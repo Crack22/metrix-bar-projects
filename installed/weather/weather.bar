@@ -1,0 +1,389 @@
+<bar protocol-version="0" min-app-version="0.3.0" version="1.1.2" id="weather" title="Weather" widget="true" notch="true"
+     category="weather" icon="cloud.sun" description="Current conditions, 12-hour and 6-day forecasts for any city in the menu bar, notch or a widget, from Open-Meteo."
+     license="AGPL-3.0-only" homepage="https://metrix.bar/" refresh="15m" material="glass">
+  <locale lang="zh-Hans" title="天气" description="在菜单栏、刘海屏或桌面小组件中查看任意城市的实时天气、12 小时和 6 天预报，数据来自 Open-Meteo。" />
+  <locale lang="zh-Hant" title="天氣" description="在選單列、瀏海螢幕或小工具中查看任意城市的即時天氣、12 小時與 6 天預報，資料來自 Open-Meteo。" />
+  <locale lang="ja" title="天気" description="メニューバー、ノッチ、ウィジェットで任意の都市の現在の天気、12 時間および 6 日間の予報を確認できます（Open-Meteo 提供）。" />
+  <locale lang="ko" title="날씨" description="메뉴 막대, 노치 또는 위젯에서 원하는 도시의 현재 날씨와 12시간 및 6일 예보를 확인하세요(Open-Meteo 제공)." />
+  <permissions>
+    <network origin="https://api.open-meteo.com" />
+    <network origin="https://geocoding-api.open-meteo.com" />
+  </permissions>
+  <inputs>
+    <input name="location" type="string" label="Location" default="Berlin" help="City name, or coordinates such as 52.52,13.41." required="true">
+      <locale lang="zh-Hans" label="位置" help="城市名称，或坐标，例如 52.52,13.41。" />
+      <locale lang="zh-Hant" label="位置" help="城市名稱，或座標，例如 52.52,13.41。" />
+      <locale lang="ja" label="場所" help="都市名、または座標（例：52.52,13.41）。" />
+      <locale lang="ko" label="위치" help="도시 이름 또는 좌표(예: 52.52,13.41)입니다." />
+    </input>
+    <input name="units" type="select" label="Units" default="metric">
+      <locale lang="zh-Hans" label="单位" />
+      <locale lang="zh-Hant" label="單位" />
+      <locale lang="ja" label="単位" />
+      <locale lang="ko" label="단위" />
+      <option value="metric" label="Metric (°C, km/h)">
+        <locale lang="zh-Hans" label="公制（°C、km/h）" />
+        <locale lang="zh-Hant" label="公制（°C、km/h）" />
+        <locale lang="ja" label="メートル法（°C、km/h）" />
+        <locale lang="ko" label="미터법(°C, km/h)" />
+      </option>
+      <option value="imperial" label="Imperial (°F, mph)">
+        <locale lang="zh-Hans" label="英制（°F、mph）" />
+        <locale lang="zh-Hant" label="英制（°F、mph）" />
+        <locale lang="ja" label="ヤード・ポンド法（°F、mph）" />
+        <locale lang="ko" label="야드파운드법(°F, mph)" />
+      </option>
+    </input>
+  </inputs>
+  <script apis="shell"><![CDATA[
+    const h = (type, props, ...children) =>
+      ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false)});
+    const STRINGS = {
+      "en": {"title": "Weather", "today": "Today", "now": "Now", "refresh": "Refresh", "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)", "temperature": "Temperature", "feels": "Feels like", "wind": "Wind", "humidity": "Humidity", "rainToday": "Chance of rain today", "tryAgain": "Try again", "loading": "Loading weather…", "retryHint": "{error} Open Weather to retry.", "high": "H:{v}", "low": "L:{v}", "invalid": "Invalid weather response.", "http": "Open-Meteo request failed: HTTP {status}", "coords": "Invalid coordinates.", "notFound": "Location not found: {query}", "configure": "Configure a location.", "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "sky": {"clear": "Clear", "mostlyClear": "Mostly clear", "partlyCloudy": "Partly cloudy", "overcast": "Overcast", "fog": "Fog", "drizzle": "Drizzle", "rain": "Rain", "showers": "Showers", "snow": "Snow", "thunderstorm": "Thunderstorm"}},
+      "zh-Hans": {"title": "天气", "today": "今天", "now": "现在", "refresh": "刷新", "attribution": "天气数据来自 Open-Meteo.com（CC BY 4.0）", "temperature": "气温", "feels": "体感温度", "wind": "风速", "humidity": "湿度", "rainToday": "今日降水概率", "tryAgain": "重试", "loading": "正在加载天气…", "retryHint": "{error} 打开“天气”重试。", "high": "最高 {v}", "low": "最低 {v}", "invalid": "天气响应无效。", "http": "Open-Meteo 请求失败：HTTP {status}", "coords": "坐标无效。", "notFound": "找不到位置：{query}", "configure": "请配置位置。", "weekdays": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"], "sky": {"clear": "晴", "mostlyClear": "大部晴朗", "partlyCloudy": "局部多云", "overcast": "阴", "fog": "雾", "drizzle": "毛毛雨", "rain": "雨", "showers": "阵雨", "snow": "雪", "thunderstorm": "雷暴"}},
+      "zh-Hant": {"title": "天氣", "today": "今天", "now": "現在", "refresh": "重新整理", "attribution": "天氣資料來自 Open-Meteo.com（CC BY 4.0）", "temperature": "氣溫", "feels": "體感溫度", "wind": "風速", "humidity": "濕度", "rainToday": "今日降雨機率", "tryAgain": "重試", "loading": "正在載入天氣…", "retryHint": "{error} 開啟「天氣」重試。", "high": "最高 {v}", "low": "最低 {v}", "invalid": "天氣回應無效。", "http": "Open-Meteo 請求失敗：HTTP {status}", "coords": "座標無效。", "notFound": "找不到位置：{query}", "configure": "請設定位置。", "weekdays": ["週日", "週一", "週二", "週三", "週四", "週五", "週六"], "sky": {"clear": "晴", "mostlyClear": "大致晴朗", "partlyCloudy": "局部多雲", "overcast": "陰", "fog": "霧", "drizzle": "毛毛雨", "rain": "雨", "showers": "陣雨", "snow": "雪", "thunderstorm": "雷雨"}},
+      "ja": {"title": "天気", "today": "今日", "now": "現在", "refresh": "更新", "attribution": "気象データ: Open-Meteo.com（CC BY 4.0）", "temperature": "気温", "feels": "体感温度", "wind": "風速", "humidity": "湿度", "rainToday": "今日の降水確率", "tryAgain": "再試行", "loading": "天気を読み込み中…", "retryHint": "{error} 天気を開いて再試行してください。", "high": "最高 {v}", "low": "最低 {v}", "invalid": "天気の応答が無効です。", "http": "Open-Meteo のリクエストに失敗しました：HTTP {status}", "coords": "座標が無効です。", "notFound": "場所が見つかりません：{query}", "configure": "場所を設定してください。", "weekdays": ["日", "月", "火", "水", "木", "金", "土"], "sky": {"clear": "快晴", "mostlyClear": "おおむね晴れ", "partlyCloudy": "晴れ時々曇り", "overcast": "曇り", "fog": "霧", "drizzle": "霧雨", "rain": "雨", "showers": "にわか雨", "snow": "雪", "thunderstorm": "雷雨"}},
+      "ko": {"title": "날씨", "today": "오늘", "now": "지금", "refresh": "새로 고침", "attribution": "날씨 데이터: Open-Meteo.com(CC BY 4.0)", "temperature": "기온", "feels": "체감 온도", "wind": "바람", "humidity": "습도", "rainToday": "오늘 강수 확률", "tryAgain": "다시 시도", "loading": "날씨를 불러오는 중…", "retryHint": "{error} 날씨를 열어 다시 시도하세요.", "high": "최고 {v}", "low": "최저 {v}", "invalid": "날씨 응답이 올바르지 않습니다.", "http": "Open-Meteo 요청 실패: HTTP {status}", "coords": "좌표가 올바르지 않습니다.", "notFound": "위치를 찾을 수 없습니다: {query}", "configure": "위치를 설정하세요.", "weekdays": ["일", "월", "화", "수", "목", "금", "토"], "sky": {"clear": "맑음", "mostlyClear": "대체로 맑음", "partlyCloudy": "구름 조금", "overcast": "흐림", "fog": "안개", "drizzle": "이슬비", "rain": "비", "showers": "소나기", "snow": "눈", "thunderstorm": "뇌우"}},
+    };
+    function language() {
+      for (const tag of navigator.languages || []) {
+        const lower = tag.toLowerCase();
+        if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+        if (lower.startsWith("zh")) return "zh-Hans";
+        for (const code of ["ja", "ko", "en"]) if (lower.startsWith(code)) return code;
+      }
+      return "en";
+    }
+    const LANG = language(), T = STRINGS[LANG];
+    const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+
+    // Lucide icons (ISC), inlined so they tint with the theme and need no network.
+    const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    const path = d => `<path d="${d}"/>`;
+    const CLOUD = "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242";
+    const ICON = {
+      sun: svg(`<circle cx="12" cy="12" r="4"/>` + path("M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41")),
+      moon: svg(path("M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401")),
+      cloudSun: svg(path("M12 2v2m-7.07.93l1.41 1.41M20 12h2m-2.93-7.07l-1.41 1.41m-1.713 6.31a4 4 0 0 0-5.925-4.128M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6")),
+      cloudMoon: svg(path("M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6zm5.376-1.488a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36")),
+      cloud: svg(path("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9")),
+      fog: svg(path(CLOUD + "M16 17H7m10 4H9")),
+      drizzle: svg(path(CLOUD + "M8 19v1m0-6v1m8 4v1m0-6v1m-4 6v1m0-6v1")),
+      rain: svg(path(CLOUD + "M16 14v6m-8-6v6m4-4v6")),
+      snow: svg(path(CLOUD + "M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01")),
+      storm: svg(path("M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973") + path("m13 12l-3 5h4l-3 5")),
+      feels: svg(path("M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0")),
+      wind: svg(path("M12.8 19.6A2 2 0 1 0 14 16H2m15.5-8a2.5 2.5 0 1 1 2 4H2m7.8-7.6A2 2 0 1 1 11 8H2")),
+      humidity: svg(path("M7 16.3c2.2 0 4-1.83 4-4.05c0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05") + path("M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97")),
+      rainChance: svg(path("M12 13v7a2 2 0 0 0 4 0M12 2v2") + path("M20.992 13a1 1 0 0 0 .97-1.274a10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z")),
+      refresh: svg(path("M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8") + path("M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16") + path("M8 16H3v5")),
+      pin: svg(path("M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0") + `<circle cx="12" cy="10" r="3"/>`),
+      alert: svg(`<circle cx="12" cy="12" r="10"/>` + path("M12 8v4m0 4h.01")),
+      external: svg(path("M7 7h10v10M7 17L17 7")),
+    };
+
+    // WMO weather codes → label, day/night glyph, tint and tray icon.
+    function sky(code, day) {
+      const s = (label, d, n, tint, tray, nightTint = null) => ({label, icon: day ? d : n, tint: day ? tint : nightTint, tray});
+      if (code === 0) return s(T.sky.clear, ICON.sun, ICON.moon, "warning", day ? "lucide:sun" : "lucide:moon");
+      if (code <= 2) return s(code === 1 ? T.sky.mostlyClear : T.sky.partlyCloudy, ICON.cloudSun, ICON.cloudMoon, "warning", day ? "lucide:cloud-sun" : "lucide:cloud-moon");
+      if (code === 3) return s(T.sky.overcast, ICON.cloud, ICON.cloud, null, "lucide:cloud");
+      if (code <= 48) return s(T.sky.fog, ICON.fog, ICON.fog, null, "lucide:cloud-fog");
+      if (code <= 57) return s(T.sky.drizzle, ICON.drizzle, ICON.drizzle, "accent", "lucide:cloud-drizzle", "accent");
+      if (code <= 67 || (code >= 80 && code <= 82)) return s(code >= 80 ? T.sky.showers : T.sky.rain, ICON.rain, ICON.rain, "accent", "lucide:cloud-rain", "accent");
+      if (code <= 77 || code === 85 || code === 86) return s(T.sky.snow, ICON.snow, ICON.snow, null, "lucide:cloud-snow");
+      return s(T.sky.thunderstorm, ICON.storm, ICON.storm, "warning", "lucide:cloud-lightning", "warning");
+    }
+
+    const W = 300, PAD = 16;
+    const deg = v => `${Math.round(v)}°`;
+    // Open-Meteo returns local wall-clock times (timezone=auto), so labels are
+    // read straight from the strings instead of going through Date.
+    const hourLabel = t => t.slice(11, 13);
+    const dayLabel = (t, i) => i === 0 ? T.today : T.weekdays[new Date(t + "T12:00:00Z").getUTCDay()];
+
+    let data = null, error = null, inFlight = null, inFlightKey = "", targetKey = "", reqGen = 0;
+    const places = new Map();
+
+    function syncTarget(env) {
+      const inputs = env?.inputs || {};
+      const key = String(inputs.location ?? "").trim() + "|" + (inputs.units === "imperial" ? "imperial" : "metric");
+      if (key === targetKey) return key;
+      targetKey = key;
+      reqGen++;
+      data = null;
+      error = null;
+      return key;
+    }
+
+    function num(v) {
+      if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(T.invalid);
+      return v;
+    }
+    const chance = v => typeof v === "number" && Number.isFinite(v) ? v : NaN;
+
+    async function json(url) {
+      const response = await fetch(url);
+      // Always drain the body: an unread response keeps its fetch slot until the call ends.
+      const text = await response.text();
+      if (!response.ok) throw new Error(fill(T.http, {status: response.status}));
+      try { return JSON.parse(text); } catch (e) { throw new Error(T.invalid); }
+    }
+
+    const COORDS = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
+    async function locate(query) {
+      const m = COORDS.exec(query);
+      if (m) {
+        const lat = Number(m[1]), lon = Number(m[2]);
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error(T.coords);
+        return {name: `${lat.toFixed(2)}, ${lon.toFixed(2)}`, region: "", lat, lon};
+      }
+      if (places.has(query)) return places.get(query);
+      const body = await json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=${LANG.startsWith("zh") ? "zh" : LANG}&format=json`);
+      const r = body && Array.isArray(body.results) ? body.results[0] : null;
+      if (!r || !Number.isFinite(r.latitude) || !Number.isFinite(r.longitude)) throw new Error(fill(T.notFound, {query}));
+      const place = {name: r.name || query, region: [r.admin1, r.country_code].filter(Boolean).join(", "), lat: r.latitude, lon: r.longitude};
+      places.set(query, place);
+      return place;
+    }
+
+    async function load(env) {
+      const inputs = env.inputs || {};
+      const query = String(inputs.location ?? "").trim();
+      if (!query) throw new Error(T.configure);
+      const imperial = inputs.units === "imperial";
+      const place = await locate(query);
+      const body = await json(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
+        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" +
+        "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+        "&timezone=auto&forecast_days=6&forecast_hours=13" +
+        (imperial ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : ""));
+      const c = body && body.current, hr = body && body.hourly, dl = body && body.daily;
+      if (!c || !hr || !dl || !Array.isArray(hr.time) || !Array.isArray(dl.time)) throw new Error(T.invalid);
+      const hours = hr.time.map((t, i) => ({t, temp: num(hr.temperature_2m?.[i]), code: num(hr.weather_code?.[i]),
+        day: hr.is_day?.[i] !== 0, rain: chance(hr.precipitation_probability?.[i])}));
+      const days = dl.time.map((t, i) => ({t, code: num(dl.weather_code?.[i]), hi: num(dl.temperature_2m_max?.[i]),
+        lo: num(dl.temperature_2m_min?.[i]), rain: chance(dl.precipitation_probability_max?.[i])}));
+      if (hours.length < 2 || !days.length) throw new Error(T.invalid);
+      return {place, imperial, hours, days, temp: num(c.temperature_2m), feels: num(c.apparent_temperature),
+        humidity: num(c.relative_humidity_2m), wind: num(c.wind_speed_10m), code: num(c.weather_code), day: c.is_day !== 0};
+    }
+
+    function run(env) {
+      const key = syncTarget(env);
+      if (inFlight && inFlightKey === key) return inFlight;
+      const gen = ++reqGen;
+      inFlightKey = key;
+      const p = load(env).then(next => { if (gen === reqGen) { data = next; error = null; } })
+        .catch(e => { if (gen === reqGen) error = String(e && e.message || e); })
+        .finally(() => {
+          if (inFlight === p) { inFlight = null; inFlightKey = ""; }
+          $metrix.invalidate();
+        });
+      inFlight = p;
+      return p;
+    }
+
+    // ---- view ----
+    const icon = (body, size, tint) => h("Icon", {svg: body, fontSize: size, width: size, height: size, shrink: 0, ...(tint ? {textColor: tint} : {})});
+    const label = (s, props) => h("Text", {fontSize: 12, textColor: "textMuted", ...props}, s);
+    const bone = (w, hgt, extra) => h("Box", {width: w, height: hgt, radius: 4, background: "surfaceHover", ...extra});
+
+    function iconButton(body, tip, onClick, busy) {
+      return h("Column", {width: 26, height: 26, radius: 7, alignItems: "center", justify: "center",
+        hover: {background: "surfaceHover"}, pressed: {background: "surfacePressed"}, tooltip: tip, onClick},
+        h("Icon", {svg: body, fontSize: 14, width: 14, height: 14, shrink: 0, textColor: "textMuted",
+          ...(busy ? {keyframes: {duration: 900, repeat: -1, ease: "linear", frames: [{at: 0, rotate: 0}, {at: 1, rotate: 360}]}} : {})}));
+    }
+
+    function header(place, fallback, refresh) {
+      return h("Row", {alignItems: "center", gap: 6, height: 26},
+        icon(ICON.pin, 13, "textMuted"),
+        h("Text", {fontSize: 13, fontWeight: 600, singleLine: true}, place ? place.name : fallback || T.title),
+        place && place.region ? label(place.region, {singleLine: true, shrink: 1}) : null,
+        h("Spacer"),
+        iconButton(ICON.external, T.attribution, () => $metrix.openURL("https://open-meteo.com/")),
+        iconButton(ICON.refresh, T.refresh, refresh, !!inFlight));
+    }
+
+    function hero(d) {
+      const now = sky(d.code, d.day), today = d.days[0];
+      const stat = (body, value, tip) => h("Row", {gap: 4, alignItems: "center", tooltip: tip},
+        icon(body, 12, "textMuted"), h("Text", {fontSize: 12, fontWeight: 500, fontFeatures: "tnum"}, value));
+      return h("Column", {gap: 10},
+        h("Row", {alignItems: "center", gap: 12},
+          h("Column", {grow: 1, gap: 2},
+            h("Text", {fontSize: 52, fontWeight: 300, letterSpacing: -2, fontFeatures: "tnum", contentTransition: {numeric: true}}, deg(d.temp)),
+            h("Row", {gap: 8},
+              h("Text", {fontSize: 13, fontWeight: 500}, now.label),
+              label(`${deg(today.hi)} / ${deg(today.lo)}`, {fontFeatures: "tnum"}))),
+          icon(now.icon, 52, now.tint)),
+        h("Row", {gap: 14},
+          stat(ICON.feels, deg(d.feels), T.feels),
+          stat(ICON.wind, `${Math.round(d.wind)} ${d.imperial ? "mph" : "km/h"}`, T.wind),
+          stat(ICON.humidity, `${Math.round(d.humidity)}%`, T.humidity),
+          stat(ICON.rainChance, Number.isFinite(today.rain) ? `${Math.round(today.rain)}%` : "—", T.rainToday)));
+    }
+
+    // Seven 2-hour columns; the curve spans the same 0..6 domain so each
+    // point sits under its column (domain padded half a column each side).
+    function hourly(d) {
+      const cols = d.hours.filter((_, i) => i % 2 === 0).slice(0, 7);
+      const wet = cols.some(x => x.rain >= 30);
+      const cell = (x, i) => {
+        const s = sky(x.code, x.day);
+        return h("Column", {grow: 1, basis: 0, alignItems: "center", gap: 5},
+          label(i === 0 ? T.now : hourLabel(x.t), {fontSize: 11, fontFeatures: "tnum"}),
+          icon(s.icon, 18, s.tint),
+          h("Text", {fontSize: 13, fontWeight: 600, fontFeatures: "tnum"}, deg(x.temp)),
+          wet ? h("Text", {fontSize: 10, fontWeight: 500, textColor: "accent", fontFeatures: "tnum"}, x.rain >= 30 ? `${Math.round(x.rain)}%` : " ") : null);
+      };
+      return h("Column", {gap: 2},
+        h("Row", {}, cols.map(cell)),
+        h("Chart", {type: "area", height: 30, fillWidth: true, axes: false, grid: false, hover: false, curve: "monotone",
+          strokeWidth: 2, xDomain: [-0.5, cols.length - 0.5],
+          series: [{name: T.temperature, color: "accent", fill: {from: 0.16, to: 0},
+            points: d.hours.slice(0, 13).map((x, i) => ({x: i / 2, y: x.temp}))}]}));
+    }
+
+    // Each day's low→high bar sits on a track spanning the week's range.
+    function daily(d) {
+      const lo = Math.min(...d.days.map(x => x.lo)), hi = Math.max(...d.days.map(x => x.hi));
+      const span = Math.max(hi - lo, 1);
+      return h("Column", {gap: 2}, d.days.map((x, i) => {
+        const s = sky(x.code, true);
+        return h("Row", {key: x.t, height: 26, alignItems: "center", gap: 8},
+          h("Text", {width: 44, fontSize: 13, fontWeight: i === 0 ? 600 : 500}, dayLabel(x.t, i)),
+          h("Row", {width: 22, justify: "center"}, icon(s.icon, 16, s.tint)),
+          h("Text", {width: 30, fontSize: 11, fontWeight: 500, textColor: "accent", fontFeatures: "tnum"}, x.rain >= 30 ? `${Math.round(x.rain)}%` : ""),
+          h("Text", {width: 28, fontSize: 13, textColor: "textMuted", textAlign: "end", fontFeatures: "tnum"}, deg(x.lo)),
+          h("Box", {grow: 1, height: 4, radius: 2, background: "surfaceHover"},
+            h("Box", {absolute: true, top: 0, bottom: 0, radius: 2, background: "accent",
+              leftPercent: (x.lo - lo) / span * 100, widthPercent: Math.max((x.hi - x.lo) / span * 100, 4)})),
+          h("Text", {width: 28, fontSize: 13, fontWeight: 600, textAlign: "end", fontFeatures: "tnum"}, deg(x.hi)));
+      }));
+    }
+
+    function skeleton() {
+      return [
+        h("Row", {alignItems: "center", gap: 12},
+          h("Column", {grow: 1, gap: 10}, bone(96, 52), bone(140, 14)),
+          bone(52, 52, {radius: 26})),
+        h("Row", {gap: 14}, [0, 1, 2, 3].map(() => bone(44, 14))),
+        h("Row", {justify: "spaceBetween", padding: [0, 6]}, [0, 1, 2, 3, 4, 5, 6].map(() => bone(24, 52, {radius: 6}))),
+        h("Column", {gap: 12}, [0, 1, 2, 3, 4, 5].map(() => bone(268, 16))),
+      ];
+    }
+
+    function problem(message, retry) {
+      return h("Column", {grow: 1, alignItems: "center", justify: "center", gap: 8, padding: [0, 12]},
+        icon(ICON.alert, 22, "danger"),
+        h("Text", {fontSize: 13, fontWeight: 600, textAlign: "center", wrap: true}, message),
+        h("Button", {onClick: retry}, T.tryAgain));
+    }
+
+    // Hour and day labels are absolute: widget cards are not redrawn as time passes.
+    function widgetSummary(env, family) {
+      const windows = $metrix.platform === "windows";
+      const text = (value, props) => h("Text", {fontSize: 12, ...props}, value);
+      const glyph = (code, day, size) => { const s = sky(code, day); return h("Icon", {svg: s.icon, size, color: s.tint || "primary"}); };
+      const cell = (width, align, child) => h("Column", {width, alignItems: align}, child);
+      if (!data) return h("Column", {gap: 0},
+        text(String((env.inputs || {}).location || T.title), {fontSize: 13, fontWeight: 600, maxLines: 1}), h("Spacer"),
+        text(error ? fill(T.retryHint, {error}) : T.loading, {color: "secondary", textAlign: "center"}), h("Spacer"));
+      const d = data, today = d.days[0], now = sky(d.code, d.day);
+      const range = text(fill(T.high, {v: deg(today.hi)}) + "  " + fill(T.low, {v: deg(today.lo)}), {fontSize: 11, fontWeight: 500, color: "secondary", maxLines: 1});
+      const place = h("Row", {gap: 4, alignItems: "center"}, h("Icon", {svg: ICON.pin, size: 11, color: "secondary"}),
+        text(d.place.name, {fontSize: 13, fontWeight: 600, maxLines: 1}));
+      const temp = size => text(deg(d.temp), {fontSize: size, fontWeight: 500, maxLines: 1});
+      const condition = align => h("Column", {gap: 3, alignItems: align}, glyph(d.code, d.day, 20),
+        text(now.label, {fontSize: 12, fontWeight: 600, maxLines: 1}), range);
+      const ahead = n => d.hours.filter((_, i) => i > 0 && i % 2 === 0).slice(0, n);
+      // Like the panel, rain chances get a row only when one of the hours is likely wet.
+      const hours = n => {
+        const items = ahead(n);
+        const wet = items.some(x => x.rain >= 30);
+        return h("Grid", {columns: n, gap: 0, alignItems: "center"}, items.map(x =>
+          h("Column", {alignItems: "center", gap: 4},
+            text(hourLabel(x.t), {fontSize: 11, color: "secondary"}),
+            glyph(x.code, x.day, 16),
+            text(deg(x.temp), {fontSize: 13, fontWeight: 600}),
+            wet ? text(x.rain >= 30 ? Math.round(x.rain) + "%" : " ", {fontSize: 10, fontWeight: 500, color: "accent"}) : null)));
+      };
+      // The wide Windows small card keeps current conditions side by side.
+      if (windows && family === "small") return h("Row", {gap: 12, alignItems: "center"},
+        h("Column", {gap: 0}, place, temp(36)), h("Spacer"), condition("end"));
+      if (family === "small") return h("Column", {gap: 0}, place, temp(40), h("Spacer"), condition("start"));
+      const top = h("Row", {gap: 8}, h("Column", {gap: 0}, place, temp(40)), h("Spacer"), condition("end"));
+      if (family === "medium" && !windows) return h("Column", {gap: 0}, top, h("Spacer"), hours(6));
+      // Hour values sit at odd points of 2n + 1 even ones, which fall on the column centers at
+      // any width; the even points join neighbours. The curve takes the leftover height.
+      const temps = ahead(6).map(x => x.temp);
+      const curve = temps.flatMap((v, i) => [i === 0 ? v : (temps[i - 1] + v) / 2, v]).concat(temps.slice(-1));
+      return h("Column", {gap: 10}, top,
+        h("Column", {gap: 2}, hours(6),
+          temps.length > 1 ? h("Chart", {type: "area", series: [{color: "accent", points: curve}]}) : null),
+        h("Column", {gap: 8}, h("Divider"), d.days.slice(1, family === "medium" ? 4 : 6).map((x, i) => h("Row", {gap: 8, alignItems: "center"},
+          cell(44, "start", text(dayLabel(x.t, i + 1), {fontSize: 13, fontWeight: 500})),
+          glyph(x.code, true, 16),
+          cell(36, "start", Number.isFinite(x.rain) && x.rain >= 30 ? text(Math.round(x.rain) + "%", {fontSize: 11, fontWeight: 500, color: "accent"}) : null),
+          h("Spacer"),
+          cell(36, "end", text(deg(x.lo), {fontSize: 13, color: "secondary"})),
+          cell(36, "end", text(deg(x.hi), {fontSize: 13, fontWeight: 600}))))));
+    }
+
+    const divider = () => h("Divider", {});
+
+    // The island shows the current glyph and temperature; expanded, the next hours and days.
+    function notch() {
+      if (!data) return {compact: {leading: icon(ICON.cloudSun, 16, "text")}, minimal: icon(ICON.cloudSun, 15, "text"),
+        expanded: $metrix.outputs?.().notch === "expanded" ? h("Column", {padding: [16, 12], fillWidth: true, alignItems: "center"},
+          h("Text", {fontSize: 12, textColor: "textMuted", textAlign: "center", wrap: true}, error || T.loading)) : undefined};
+      const now = sky(data.code, data.day), today = data.days[0];
+      const glyph = size => icon(now.icon, size, now.tint || "text");
+      return {
+        compact: {leading: glyph(16), trailing: h("Text", {fontSize: 12, fontWeight: 650, fontFeatures: "tnum"}, deg(data.temp))},
+        minimal: glyph(15),
+        expanded: $metrix.outputs?.().notch === "expanded" ? h("Column", {gap: 12, padding: [10, 14], fillWidth: true},
+          h("Row", {gap: 10, alignItems: "center"}, glyph(28),
+            h("Column", {gap: 0, grow: 1, minWidth: 0},
+              h("Text", {fontSize: 13, fontWeight: 600, singleLine: true}, data.place.name),
+              label(`${now.label} · ${deg(today.hi)} / ${deg(today.lo)}`, {singleLine: true, fontFeatures: "tnum"})),
+            h("Text", {fontSize: 30, fontWeight: 300, fontFeatures: "tnum"}, deg(data.temp))),
+          hourly(data),
+          daily({...data, days: data.days.slice(0, 4)})) : undefined,
+      };
+    }
+
+    export default {
+      async scheduled(env) { await run(env); },
+      render(env) {
+        syncTarget(env);
+        const refresh = () => { void run(env); };
+        const now = data ? sky(data.code, data.day) : null;
+        const tray = {title: data ? deg(data.temp) : "",
+          ...(now ? {icon: now.tray, iconTemplate: true} : {}),
+          tooltip: data ? `${data.place.name} · ${now.label}` : T.title,
+          error: error || "",
+          menu: [{label: T.refresh, onClick: refresh}]};
+        let body;
+        if (data) {
+          body = [
+            error ? h("Row", {gap: 6, alignItems: "center", padding: [6, 8], radius: 8, background: "surfaceHover"},
+              icon(ICON.alert, 12, "danger"), h("Text", {fontSize: 12, textColor: "danger", wrap: true, shrink: 1}, error)) : null,
+            hero(data), divider(), hourly(data), divider(), daily(data)];
+        } else if (error) {
+          body = [problem(error, refresh)];
+        } else {
+          body = skeleton();
+        }
+        return {tray, notch: notch(), widget: {small: widgetSummary(env, "small"), medium: widgetSummary(env, "medium"), large: widgetSummary(env, "large")},
+          panel: h("Column", {preferredWidth: W, fill: true, minHeight: 0, safeArea: true, padding: [10, PAD, PAD, PAD], gap: 14,
+          shortcuts: {"CmdOrCtrl+R": refresh}},
+          header(data && data.place, String((env.inputs || {}).location ?? "").trim(), refresh),
+          h("Scroll", {grow: 1, minHeight: 0, fillWidth: true}, h("Column", {fillWidth: true, gap: 14}, ...body)))};
+      }
+    };
+  ]]></script>
+</bar>
