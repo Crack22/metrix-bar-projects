@@ -1,0 +1,6 @@
+{
+  "files": [
+    "vendor/aes-js-3.1.2.js",
+    "netease_client.js"
+  ]
+}

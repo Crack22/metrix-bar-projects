@@ -1,0 +1,9 @@
+bundle.mjs
+build-manifest.json
+native-check-results.json
+anonymous-client-check.json
+preview-*.png
+__pycache__/
+*.pyc
+.env
+.env.*

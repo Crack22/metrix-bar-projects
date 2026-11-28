@@ -208,12 +208,18 @@
     },
     {
       "id": "netease-artist-updates",
-      "status": "in-development-not-installed-no-complete-source-release",
+      "status": "repair-ready-pending-deployment",
+      "source_id": "netease-artist-updates",
+      "version": "1.0.1",
       "path": "projects/netease-artist-updates",
-      "license": null,
+      "license": "AGPL-3.0-only",
       "notes": [
-        "Historical source fragments observed; no completed installable dashboard claimed.",
-        "Do not read or interrupt the ongoing development session."
+        "Direct NetEase QR/SMS new-release tracker; no third-party API proxy.",
+        "Repair 1.0.1 forwards the SMS-send temporary cookie only for the matching phone/country, keeping it memory-only; QR/SMS failures expose only a safe stage and numeric return code.",
+        "Offline regression: UI 17, controller 15, security 35 and protocol/client tests passed; version 1.0.1 has not yet been deployed or revalidated against the native Local API.",
+        "The previous 1.0.0 build had 7 native scenarios and anonymous live checks; those results do not count as 1.0.1 verification.",
+        "Real account login and follow-list authorization remain user-operated acceptance checks.",
+        "Source-only archive; no actual credentials, inputs, runtime cache, account data or real QR challenges."
       ]
     },
     {

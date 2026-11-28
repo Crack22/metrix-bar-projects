@@ -1,0 +1,18 @@
+PASS global function; no import/export or effects during render
+PASS zero artists has explicit artist and account entry actions
+PASS tabs index and action contract
+PASS local artist filter preserves hidden selections and draft
+PASS manual search is explicitly initiated and works logged out
+PASS save/cancel and duplicate results guards
+PASS followed import available in both signed-in pages
+PASS filter/unread state values and original release open key
+PASS CDN whitelist; HTTP upgrade; URL query stripping; no URL tooltip
+PASS QR idle does not start authentication; waiting uses only SVG
+PASS SMS strings, masking and formKey remount; no sensitive echo
+PASS busy/disabled controls stay visible and suppress click actions
+PASS raw errors/notices and unsafe progress never enter output
+PASS refresh interval seconds; all settings callbacks; logout confirm
+PASS 1000+ artists capped at 200 without reducing selection count
+PASS 600 releases capped at 80 after filters, no data mutation
+PASS state matrix: native props/unique keys, no effects or unsupported surfaces
+RESULT 17 tests passed; 180 trees; 9352 native nodes checked against runtime-types.d.ts.
