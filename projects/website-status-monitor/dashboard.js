@@ -30,7 +30,6 @@ function syncEnv(env){
 }
 const results=new Map();
 let busy=false,inflight=null,monitorError='',finishedAt=0,startedAt=0,done=0;
-let backgroundSupport;
 const entry = s=>{
   if(!results.has(s.url)) results.set(s.url,{kind:'unknown',code:null,ms:null,checkedAt:0,lastSuccess:0,error:''});
   return results.get(s.url);
@@ -74,21 +73,27 @@ async function cycle() {
     async function worker(){for(;;){const i=cursor++;if(i>=targets.length)return;await probe(targets[i]);}}
     await Promise.all(Array.from({length:Math.min(4,targets.length)},()=>worker()));
     finishedAt=Date.now();
+    monitorError='';
   } catch(e){monitorError='巡检未完成：'+message(e);}
   finally {busy=false;inflight=null;$metrix.invalidate();}
 }
 async function launch() {
   if(busy||!sites.length)return;
-  busy=true;done=0;startedAt=Date.now();$metrix.invalidate();
+  busy=true;done=0;startedAt=Date.now();monitorError='';$metrix.invalidate();
+  // Defer I/O, but register its Promise synchronously before any await.
+  // Capability support alone does not guarantee an active Worker callback.
+  const task=new Promise(resolve=>setTimeout(resolve,0)).then(()=>cycle());
+  inflight=task;
   try {
-    if(backgroundSupport===undefined)backgroundSupport=await $metrix.caniuse('waitUntil');
-    if(backgroundSupport&&typeof $metrix.waitUntil==='function') {
-      const task=new Promise(resolve=>setTimeout(resolve,0)).then(()=>cycle());
-      inflight=task;
-      $metrix.waitUntil(task);
-      return;
+    if(typeof $metrix.waitUntil==='function') {
+      try {
+        $metrix.waitUntil(task);
+        return;
+      } catch {
+        // Keep busy and await this same task if registration is unavailable.
+      }
     }
-    inflight=cycle();await inflight;
+    await task;
   } catch(e){busy=false;inflight=null;monitorError='无法启动巡检：'+message(e);$metrix.invalidate();}
 }
 const refresh=()=>launch();

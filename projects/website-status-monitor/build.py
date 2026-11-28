@@ -12,7 +12,7 @@ for i in range(1,11):
 svg='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#374151" stroke="#94a3b8" stroke-width="2"/></svg>'
 icon='data:image/svg+xml;base64,'+base64.b64encode(svg.encode()).decode()
 source=f'''<bar protocol-version="0" id="cloudflare-website-status" title="网站状态监控"
- version="1.2.1" min-app-version="0.3.4" category="development"
+ version="1.2.2" min-app-version="0.3.4" category="development"
  description="仅监测你手动添加的网站；正常绿色，检测异常红黑色，无默认网站。"
  license="AGPL-3.0-only" icon="{icon}"
  placements="menubar" open-mode="flyout" window-style="standard"

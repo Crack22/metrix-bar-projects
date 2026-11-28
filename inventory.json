@@ -23,10 +23,10 @@
       "name": "网站状态监控",
       "title": "网站状态监控",
       "source_id": "cloudflare-website-status",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "license": "AGPL-3.0-only",
-      "sha256": "26f9da3e0119e6cc538c99faa7554f7ad702b5a06af1178813387fa5d1f41253",
-      "bytes": 22488,
+      "sha256": "3cf9c324de77f517dd618789402b7fe9353e4591a3098a310140b2a058527978",
+      "bytes": 22630,
       "source_type": "custom-derived",
       "official_exact_match": false,
       "license_review": "declared-in-source",
@@ -174,15 +174,14 @@
   "projects": [
     {
       "id": "website-status-monitor",
-      "status": "source-build-tests-recovered",
+      "status": "source-build-tests-live-verified",
       "source_id": "cloudflare-website-status",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "path": "projects/website-status-monitor",
       "license": "AGPL-3.0-only",
       "notes": [
-        "Archived from shared source only; original active files were not modified.",
-        "Active repair session may produce a later revision; snapshot is not a synchronization lock.",
-        "Portable path adjustments, if any, apply only to archived copies."
+        "Source-only waitUntil registration/fallback and stale monitor-error recovery fix; no configuration or runtime state exported.",
+        "Historical versions and portable source/build/tests retained."
       ],
       "public_copy_changes": [
         "Replaced legacy personal-host test references with reserved .invalid fixture domains.",
@@ -201,6 +200,11 @@
         },
         {
           "command": "node test-error-routing.js",
+          "passed": true,
+          "exit_code": 0
+        },
+        {
+          "command": "node test-background-context.js",
           "passed": true,
           "exit_code": 0
         }
