@@ -1,0 +1,199 @@
+<bar protocol-version="0" id="glosbe-translator" title="Glosbe 翻译" version="1.0.0" min-app-version="0.3.4" license="MIT" category="productivity" icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2019%207%205l5%2014M4%2014h6M17%204v4M13%208h9M14%208c0%206%204%209%208%2011M21%208c-1%205-4%208-8%2011%22%2F%3E%3C%2Fsvg%3E" description="无需登录的 Glosbe 原生自动文本翻译。" placements="menubar" open-mode="window" window-style="standard" material="solid" widget="false" notch="false">
+<permissions><network origin="https://translator-api.glosbe.com" /></permissions>
+<docs><![CDATA[输入或粘贴文本，停止输入约 0.9 秒后自动翻译。可切换与互换语言、清空或复制译文。
+无需登录或密钥。文本仅发送到 Glosbe；不保存原文和译文，只记忆本机语言选择。
+仅支持文本，单次最多 5000 字符。失败时可点击“重译”，不会自动切换其他翻译服务。]]></docs>
+<script apis="localStorage clipboard background"><![CDATA[
+// Language list from the public Glosbe translator, checked 2026-11-29.
+const LANGUAGES=[{"value":"zh","label":"中文 (zh)"},{"value":"en","label":"英文 (en)"},{"value":"ja","label":"日文 (ja)"},{"value":"ko","label":"韩文 (ko)"},{"value":"fr","label":"法文 (fr)"},{"value":"de","label":"德文 (de)"},{"value":"es","label":"西班牙文 (es)"},{"value":"ru","label":"俄文 (ru)"},{"value":"pt","label":"葡萄牙文 (pt)"},{"value":"ar","label":"阿拉伯文 (ar)"},{"value":"ace","label":"Achinese (ace)"},{"value":"quy","label":"Ayacucho Quechua (quy)"},{"value":"ban","label":"Balinese (ban)"},{"value":"bjn","label":"Banjar (bjn)"},{"value":"ayr","label":"Central Aymara (ayr)"},{"value":"knc","label":"Central Kanuri (knc)"},{"value":"hne","label":"Chhattisgarhi (hne)"},{"value":"cjk","label":"Chokwe (cjk)"},{"value":"prs","label":"Dari (prs)"},{"value":"ydd","label":"Eastern Yiddish (ydd)"},{"value":"fon","label":"Fon (fon)"},{"value":"gn","label":"Guarani (gn)"},{"value":"ilo","label":"Iloko (ilo)"},{"value":"jv","label":"Javanese (jv)"},{"value":"dyu","label":"Jula (dyu)"},{"value":"kbp","label":"Kabiyè (kbp)"},{"value":"kac","label":"Kachin (kac)"},{"value":"ltg","label":"Latgalian (ltg)"},{"value":"lua","label":"Luba-Lulua (lua)"},{"value":"lus","label":"Lushai (lus)"},{"value":"acm","label":"Mesopotamian Arabic (acm)"},{"value":"min","label":"Minangkabau (min)"},{"value":"ary","label":"Moroccan Arabic (ary)"},{"value":"ars","label":"Najdi Arabic (ars)"},{"value":"npi","label":"Nepali (npi)"},{"value":"fuv","label":"Nigerian Fulfulde (fuv)"},{"value":"apc","label":"North Levantine Arabic (apc)"},{"value":"nso","label":"Northern Sotho (nso)"},{"value":"ory","label":"Odia (ory)"},{"value":"pag","label":"Pangasinan (pag)"},{"value":"plt","label":"Plateau Malagasy (plt)"},{"value":"sat","label":"Santali (sat)"},{"value":"ckb","label":"Sorani Kurdish (ckb)"},{"value":"ajp","label":"South Levantine Arabic (ajp)"},{"value":"pbt","label":"Southern Pashto (pbt)"},{"value":"dik","label":"Southwestern Dinka (dik)"},{"value":"ss","label":"Swati (ss)"},{"value":"acq","label":"Ta'izzi-Adeni Arabic (acq)"},{"value":"taq","label":"Tamasheq (taq)"},{"value":"als","label":"Tosk Albanian (als)"},{"value":"ts","label":"Tsonga (ts)"},{"value":"tum","label":"Tumbuka (tum)"},{"value":"aeb","label":"Tunisian Arabic (aeb)"},{"value":"umb","label":"Umbundu (umb)"},{"value":"gaz","label":"West Central Oromo (gaz)"},{"value":"wo","label":"Wolof (wo)"},{"value":"dz","label":"不丹文 (dz)"},{"value":"eo","label":"世界文 (eo)"},{"value":"da","label":"丹麦文 (da)"},{"value":"uk","label":"乌克兰文 (uk)"},{"value":"uz","label":"乌兹别克文 (uz)"},{"value":"ur","label":"乌尔都文 (ur)"},{"value":"hy","label":"亚美尼亚文 (hy)"},{"value":"tl","label":"他加祿語 (tl)"},{"value":"ig","label":"伊布文 (ig)"},{"value":"bg","label":"保加利亚文 (bg)"},{"value":"sd","label":"信德语 (sd)"},{"value":"lmo","label":"倫巴底語 (lmo)"},{"value":"si","label":"僧伽罗文 (si)"},{"value":"ks","label":"克什米尔文 (ks)"},{"value":"hr","label":"克罗地亚文 (hr)"},{"value":"crh","label":"克里米亞韃靼語 (crh)"},{"value":"is","label":"冰岛文 (is)"},{"value":"kg","label":"刚果语 (kg)"},{"value":"bem","label":"别姆巴文 (bem)"},{"value":"gl","label":"加利西亚文 (gl)"},{"value":"ca","label":"加泰罗尼亚文 (ca)"},{"value":"nus","label":"努埃尔文 (nus)"},{"value":"hu","label":"匈牙利文 (hu)"},{"value":"azb","label":"南阿塞拜疆語 (azb)"},{"value":"af","label":"南非荷兰文 (af)"},{"value":"bho","label":"博杰普尔语 (bho)"},{"value":"kam","label":"卡姆巴文 (kam)"},{"value":"kea","label":"卡布佛得鲁文 (kea)"},{"value":"kab","label":"卡比尔文 (kab)"},{"value":"kn","label":"卡纳达文 (kn)"},{"value":"luo","label":"卢奥文 (luo)"},{"value":"lg","label":"卢干达文 (lg)"},{"value":"rw","label":"卢旺达文 (rw)"},{"value":"lb","label":"卢森堡文 (lb)"},{"value":"hi","label":"印地文 (hi)"},{"value":"id","label":"印度尼西亚文 (id)"},{"value":"gu","label":"古吉拉特文 (gu)"},{"value":"ky","label":"吉尔吉斯文 (ky)"},{"value":"ki","label":"吉库尤文 (ki)"},{"value":"kk","label":"哈萨克文 (kk)"},{"value":"tk","label":"土库曼语 (tk)"},{"value":"tr","label":"土耳其文 (tr)"},{"value":"arz","label":"埃及阿拉伯語 (arz)"},{"value":"ee","label":"埃维文 (ee)"},{"value":"rn","label":"基隆迪文 (rn)"},{"value":"tg","label":"塔吉克语 (tg)"},{"value":"tzm","label":"塔马齐格特文 (tzm)"},{"value":"sr","label":"塞尔维亚文 (sr)"},{"value":"st","label":"塞索托语 (st)"},{"value":"tw","label":"契維語 (tw)"},{"value":"oc","label":"奥克语 (oc)"},{"value":"cy","label":"威尔士文 (cy)"},{"value":"vec","label":"威尼斯語 (vec)"},{"value":"bn","label":"孟加拉文 (bn)"},{"value":"ceb","label":"宿霧語 (ceb)"},{"value":"ba","label":"巴什基尔语 (ba)"},{"value":"tpi","label":"巴布亚皮钦语 (tpi)"},{"value":"eu","label":"巴斯克文 (eu)"},{"value":"su","label":"巽他語 (su)"},{"value":"bug","label":"布吉語 (bug)"},{"value":"he","label":"希伯来文 (he)"},{"value":"el","label":"希腊文 (el)"},{"value":"pap","label":"帕皮阿门托语 (pap)"},{"value":"ku","label":"庫爾德語 (ku)"},{"value":"fur","label":"弗留利文 (fur)"},{"value":"it","label":"意大利文 (it)"},{"value":"lv","label":"拉脱维亚文 (lv)"},{"value":"nb","label":"挪威博克马尔文 (nb)"},{"value":"nn","label":"挪威尼诺斯克文 (nn)"},{"value":"cs","label":"捷克文 (cs)"},{"value":"shn","label":"掸语 (shn)"},{"value":"ti","label":"提格里尼亚文 (ti)"},{"value":"mag","label":"摩揭陀語 (mag)"},{"value":"lij","label":"摩纳哥语 (lij)"},{"value":"fj","label":"斐濟語 (fj)"},{"value":"sk","label":"斯洛伐克文 (sk)"},{"value":"sl","label":"斯洛文尼亚文 (sl)"},{"value":"sw","label":"斯瓦希里文 (sw)"},{"value":"pa","label":"旁遮普文 (pa)"},{"value":"mni","label":"曼尼普尔语 (mni)"},{"value":"ln","label":"林加拉文 (ln)"},{"value":"li","label":"林堡语 (li)"},{"value":"ka","label":"格鲁吉亚文 (ka)"},{"value":"sg","label":"桑戈文 (sg)"},{"value":"sa","label":"梵语 (sa)"},{"value":"mi","label":"毛利语 (mi)"},{"value":"fo","label":"法罗文 (fo)"},{"value":"pl","label":"波兰文 (pl)"},{"value":"bs","label":"波斯尼亚文 (bs)"},{"value":"fa","label":"波斯文 (fa)"},{"value":"te","label":"泰卢固文 (te)"},{"value":"th","label":"泰文 (th)"},{"value":"ta","label":"泰米尔文 (ta)"},{"value":"ht","label":"海地克里奧爾語 (ht)"},{"value":"ga","label":"爱尔兰文 (ga)"},{"value":"et","label":"爱沙尼亚文 (et)"},{"value":"bm","label":"班巴拉文 (bm)"},{"value":"sv","label":"瑞典文 (sv)"},{"value":"war","label":"瓦瑞瓦瑞語 (war)"},{"value":"be","label":"白俄罗斯文 (be)"},{"value":"zu","label":"祖鲁文 (zu)"},{"value":"xh","label":"科萨语 (xh)"},{"value":"lt","label":"立陶宛文 (lt)"},{"value":"yue","label":"粤语 (yue)"},{"value":"so","label":"索马里文 (so)"},{"value":"yo","label":"约鲁巴文 (yo)"},{"value":"sn","label":"绍纳文 (sn)"},{"value":"ug","label":"维吾尔文 (ug)"},{"value":"my","label":"缅甸文 (my)"},{"value":"ro","label":"罗马尼亚文 (ro)"},{"value":"lo","label":"老挝文 (lo)"},{"value":"fi","label":"芬兰文 (fi)"},{"value":"gd","label":"苏格兰盖尔文 (gd)"},{"value":"tn","label":"茨瓦纳语 (tn)"},{"value":"nl","label":"荷兰文 (nl)"},{"value":"mos","label":"莫西语 (mos)"},{"value":"mn","label":"蒙古文 (mn)"},{"value":"sc","label":"薩丁尼亞語 (sc)"},{"value":"sm","label":"薩摩亞語 (sm)"},{"value":"bo","label":"藏文 (bo)"},{"value":"scn","label":"西西里语 (scn)"},{"value":"szl","label":"西里西亞語 (szl)"},{"value":"ha","label":"豪萨文 (ha)"},{"value":"vi","label":"越南文 (vi)"},{"value":"mai","label":"迈蒂利语 (mai)"},{"value":"kmb","label":"金邦杜语 (kmb)"},{"value":"az","label":"阿塞拜疆文 (az)"},{"value":"am","label":"阿姆哈拉文 (am)"},{"value":"ast","label":"阿斯图里亚思特文 (ast)"},{"value":"awa","label":"阿瓦德语 (awa)"},{"value":"ak","label":"阿肯文 (ak)"},{"value":"as","label":"阿萨姆文 (as)"},{"value":"tt","label":"鞑靼语 (tt)"},{"value":"mk","label":"马其顿文 (mk)"},{"value":"mr","label":"马拉地文 (mr)"},{"value":"ml","label":"马拉雅拉姆文 (ml)"},{"value":"ms","label":"马来文 (ms)"},{"value":"mt","label":"马耳他文 (mt)"},{"value":"km","label":"高棉文 (km)"},{"value":"ny","label":"齐切瓦语 (ny)"}];
+const TRANSLATE_ICON="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2019%207%205l5%2014M4%2014h6M17%204v4M13%208h9M14%208c0%206%204%209%208%2011M21%208c-1%205-4%208-8%2011%22%2F%3E%3C%2Fsvg%3E";
+// Original native Glosbe translator wrapper. SPDX-License-Identifier: MIT
+function createTranslatorController(deps) {
+  const supported = new Set(deps.languages.map(x => x.value));
+  const debounceMs = deps.debounceMs ?? 850;
+  const timeoutMs = deps.timeoutMs ?? 11000;
+  const key = 'glosbe-translator.preferences.v1';
+  const s = {source:'zh', target:'en', text:'', translation:'', status:'idle', error:'', notice:'', composing:false, active:false};
+  let revision = 0, running = null, wake = null, request = null;
+  try {
+    const p = JSON.parse(deps.storage.getItem(key) || '{}');
+    if (supported.has(p.source)) s.source = p.source;
+    if (supported.has(p.target)) s.target = p.target;
+  } catch {}
+  function paint() { if (s.active) deps.invalidate(); }
+  function saveLanguages() {
+    try { deps.storage.setItem(key, JSON.stringify({source:s.source, target:s.target})); }
+    catch { s.notice = '语言偏好未能保存；不影响本次翻译。'; }
+  }
+  function cancel() {
+    revision++;
+    if (wake) wake();
+    if (request) request.abort();
+  }
+  function pause(ms) {
+    return new Promise(resolve => {
+      const timer = deps.setTimeout(() => { if (wake === release) wake = null; resolve(true); }, ms);
+      const release = () => { deps.clearTimeout(timer); if (wake === release) wake = null; resolve(false); };
+      wake = release;
+    });
+  }
+  function eligible() {
+    if (!s.active || s.composing) return false;
+    if (!s.text.trim()) { s.status='idle'; return false; }
+    if (Array.from(s.text).length > 5000) {
+      s.status='error'; s.error='单次最多 5000 个字符，请缩短文本后再试。'; return false;
+    }
+    return true;
+  }
+  async function pump() {
+    await pause(0); // Register background work synchronously before any network I/O.
+    while (eligible()) {
+      const rev = revision;
+      s.status='waiting'; paint();
+      if (!await pause(debounceMs) || rev !== revision) continue;
+      if (!eligible()) break;
+      const text = s.text, source = s.source, target = s.target;
+      if (source === target) {
+        s.translation=text; s.status='identity'; s.error=''; paint(); return;
+      }
+      const controller = new AbortController(); request=controller;
+      let timedOut=false;
+      const timer=deps.setTimeout(() => {timedOut=true; controller.abort();}, timeoutMs);
+      s.status='loading'; s.error=''; paint();
+      try {
+        const url='https://translator-api.glosbe.com/translateByLangDetect?sourceLang='+encodeURIComponent(source)+'&targetLang='+encodeURIComponent(target);
+        const response=await deps.fetch(url, {method:'POST', redirect:'error', headers:{Accept:'application/json','Content-Type':'text/plain;charset=UTF-8'}, body:text, signal:controller.signal});
+        const body=await response.text();
+        if (rev !== revision || !s.active || s.composing) continue;
+        if (!response.ok) {
+          const error=new Error('HTTP'); error.status=response.status; throw error;
+        }
+        if (body.length > 262144) throw new Error('BAD_RESPONSE');
+        let value; try { value=JSON.parse(body); } catch { throw new Error('BAD_RESPONSE'); }
+        if (!value || typeof value.translation !== 'string' || !value.translation.trim() ||
+            (typeof value.input === 'string' && value.input !== text)) throw new Error('BAD_RESPONSE');
+        s.translation=value.translation.trim(); s.status='done'; s.error=''; paint(); return;
+      } catch (error) {
+        if (rev !== revision || !s.active || s.composing) continue;
+        s.translation=''; s.status='error';
+        s.error=timedOut ? '翻译超时，请检查网络后点击“重译”。' :
+          error?.status===429 ? 'Glosbe 请求限流，请稍后再试。' :
+          error?.status===401 || error?.status===403 ? 'Glosbe 暂时拒绝访问；不会绕过登录或验证。' :
+          error?.status ? 'Glosbe 请求失败（HTTP '+error.status+'），请稍后重试。' :
+          error?.message==='BAD_RESPONSE' ? 'Glosbe 返回了无法识别的译文，请稍后重试。' :
+          '暂时无法连接 Glosbe，请检查网络后重试。';
+        paint(); return;
+      } finally {
+        deps.clearTimeout(timer);
+        if (request === controller) request=null;
+      }
+    }
+    paint();
+  }
+  function ensurePump(foreground=false) {
+    if (running) return foreground ? running : undefined;
+    if (!eligible()) { paint(); return; }
+    let settle;
+    const task=new Promise(resolve => {settle=resolve;});
+    running=task;
+    void pump().catch(() => {
+      if (s.active) {s.status='error'; s.error='翻译任务未能完成，请点击“重译”。'; s.translation='';}
+    }).finally(() => {if (running===task) running=null; settle(); paint();});
+    try {
+      if (typeof deps.waitUntil !== 'function') throw new Error('UNAVAILABLE');
+      deps.waitUntil(task); // Never await a capability probe before registration.
+      return foreground ? task : undefined;
+    } catch {
+      return task; // Same task, never a second request or prematurely released gate.
+    }
+  }
+  function changed(foreground=false) {
+    cancel(); s.translation=''; s.error=''; s.notice='';
+    s.status=s.composing?'composing':s.text.trim()?'waiting':'idle';
+    paint(); return ensurePump(foreground);
+  }
+  return {
+    state:s,
+    start() {s.active=true; paint();},
+    stop() {s.active=false; cancel(); s.text=''; s.translation=''; s.status='idle'; s.error=''; s.notice=''; s.composing=false;},
+    input(value) {if (!s.active || typeof value!=='string' || value===s.text) return; s.text=value; return changed();},
+    composition(value) {if (!s.active || typeof value!=='boolean' || value===s.composing) return; s.composing=value; return changed();},
+    language(which,value) {if (!s.active || !['source','target'].includes(which) || !supported.has(value) || value===s[which]) return; s[which]=value; const task=changed(); saveLanguages(); paint(); return task;},
+    swap() {if (!s.active) return; [s.source,s.target]=[s.target,s.source]; const task=changed(); saveLanguages(); paint(); return task;},
+    clear() {if (!s.active) return; s.text=''; return changed();},
+    retry() {if (!s.active || s.composing) return; return changed(true);},
+    async flush() {if (running) await running;},
+    notice(value) {s.notice=value; paint();},
+    count() {return Array.from(s.text).length;},
+    ready() {return !!s.translation && (s.status==='done' || s.status==='identity');}
+  };
+}
+
+// Original native view; no WebView, remote modules, account or credential inputs.
+const translator = createTranslatorController({
+  languages:LANGUAGES, fetch:(...args)=>fetch(...args),
+  storage:localStorage, setTimeout:(fn,ms)=>setTimeout(fn,ms), clearTimeout:handle=>clearTimeout(handle),
+  invalidate:()=>$metrix.invalidate(), waitUntil:task=>$metrix.waitUntil(task)
+});
+function element(type,props={},children=[]) {
+  return {type,props,children:children.filter(x=>x!==null && x!==undefined && x!==false)};
+}
+function label(text,props={}) {return element('Text',{text,fontSize:12,textColor:'text',wrap:true,...props});}
+function action(key,text,onClick,props={}) {return element('Button',{key,text,onClick,...props});}
+async function copyTranslation() {
+  if (!translator.ready()) return;
+  const value=translator.state.translation;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([value],{type:'text/plain'})})]);
+    translator.notice('已复制译文。');
+  } catch {translator.notice('复制失败，请检查此看板的剪贴板权限。');}
+}
+function render() {
+  const s=translator.state;
+  const busy=s.status==='waiting' || s.status==='loading';
+  const status=s.error || s.notice || ({idle:'输入文本后自动翻译',waiting:'停止输入约 0.9 秒后翻译…',loading:'Glosbe 正在翻译…',composing:'正在输入，完成后自动翻译',done:'翻译完成',identity:'源语言与目标语言相同，原样显示'}[s.status] || '');
+  const selection=(key,value,caption)=>element('Select',{key,items:LANGUAGES,value,label:caption,grow:1,minWidth:0,onChange:v=>translator.language(key==='source-language'?'source':'target',v)});
+  return {
+    tray:{icon:TRANSLATE_ICON,iconTemplate:true,title:'译',tooltip:'Glosbe 自动翻译',menu:[
+      {label:'打开翻译窗口',onClick:()=>$metrix.panel.open()},
+      {label:'清空文本',onClick:()=>translator.clear(),disabled:!s.text}
+    ]},
+    panel:element('Column',{key:'translator-panel',preferredWidth:440,preferredHeight:610,minWidth:360,minHeight:500,fill:true,safeArea:true,padding:16,gap:10},[
+      element('Row',{alignItems:'center',gap:8,fillWidth:true},[
+        label('Glosbe 翻译',{fontSize:19,fontWeight:650,grow:1}),
+        element('Badge',{text:'自动翻译'})
+      ]),
+      element('Row',{gap:8,alignItems:'center',fillWidth:true},[
+        selection('source-language',s.source,'源语言'),
+        action('swap-languages','⇄',()=>translator.swap(),{width:42,label:'互换源语言与目标语言',tooltip:'互换语言'}),
+        selection('target-language',s.target,'目标语言')
+      ]),
+      element('Row',{gap:8,alignItems:'center',fillWidth:true},[
+        label('原文',{fontWeight:600,grow:1}),
+        label(translator.count()+' / 5000',{fontSize:11,textColor:translator.count()>5000?'danger':'textMuted'}),
+        action('clear-text','清空',()=>translator.clear(),{disabled:!s.text})
+      ]),
+      element('TextArea',{key:'source-text',value:s.text,placeholder:'输入或粘贴文本，停止输入后自动翻译…',label:'原文',fontSize:15,fillWidth:true,grow:1,minHeight:110,onChange:value=>translator.input(value),onComposingChange:value=>translator.composition(value)}),
+      label(status,{key:'translation-status',fontSize:11,textColor:s.error?'danger':s.notice?'accent':'textMuted',maxLines:2,minHeight:16}),
+      element('Row',{gap:8,alignItems:'center',fillWidth:true},[
+        label('译文',{fontWeight:600,grow:1}),
+        action('retry-translation','重译',()=>translator.retry(),{disabled:busy || s.composing || !s.text.trim() || translator.count()>5000}),
+        action('copy-translation','复制译文',copyTranslation,{disabled:!translator.ready()})
+      ]),
+      element('TextArea',{key:'translation-text',value:s.translation,readOnly:true,placeholder:s.error?'翻译失败，可点击“重译”':'译文将在这里显示',label:'译文（只读）',fontSize:15,fillWidth:true,grow:1,minHeight:130}),
+      label('文本发送至 Glosbe；不保存原文和译文。',{fontSize:11,textColor:'textMuted'})
+    ])
+  };
+}
+export default {
+  render,
+  scheduled() { /* No polling, startup translations, clipboard reads or history. */ },
+  event(name,payload) {
+    if (name==='lifecycle' && payload?.type==='start') translator.start();
+    else if (name==='lifecycle' && payload?.type==='stop') translator.stop();
+    else if (name==='open') return $metrix.panel.open();
+  }
+};
+
+]]></script>
+</bar>
