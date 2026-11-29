@@ -1,0 +1,786 @@
+[
+  {
+    "value": "zh",
+    "label": "中文 (zh)"
+  },
+  {
+    "value": "en",
+    "label": "英文 (en)"
+  },
+  {
+    "value": "ja",
+    "label": "日文 (ja)"
+  },
+  {
+    "value": "ko",
+    "label": "韩文 (ko)"
+  },
+  {
+    "value": "fr",
+    "label": "法文 (fr)"
+  },
+  {
+    "value": "de",
+    "label": "德文 (de)"
+  },
+  {
+    "value": "es",
+    "label": "西班牙文 (es)"
+  },
+  {
+    "value": "ru",
+    "label": "俄文 (ru)"
+  },
+  {
+    "value": "pt",
+    "label": "葡萄牙文 (pt)"
+  },
+  {
+    "value": "ar",
+    "label": "阿拉伯文 (ar)"
+  },
+  {
+    "value": "ace",
+    "label": "Achinese (ace)"
+  },
+  {
+    "value": "quy",
+    "label": "Ayacucho Quechua (quy)"
+  },
+  {
+    "value": "ban",
+    "label": "Balinese (ban)"
+  },
+  {
+    "value": "bjn",
+    "label": "Banjar (bjn)"
+  },
+  {
+    "value": "ayr",
+    "label": "Central Aymara (ayr)"
+  },
+  {
+    "value": "knc",
+    "label": "Central Kanuri (knc)"
+  },
+  {
+    "value": "hne",
+    "label": "Chhattisgarhi (hne)"
+  },
+  {
+    "value": "cjk",
+    "label": "Chokwe (cjk)"
+  },
+  {
+    "value": "prs",
+    "label": "Dari (prs)"
+  },
+  {
+    "value": "ydd",
+    "label": "Eastern Yiddish (ydd)"
+  },
+  {
+    "value": "fon",
+    "label": "Fon (fon)"
+  },
+  {
+    "value": "gn",
+    "label": "Guarani (gn)"
+  },
+  {
+    "value": "ilo",
+    "label": "Iloko (ilo)"
+  },
+  {
+    "value": "jv",
+    "label": "Javanese (jv)"
+  },
+  {
+    "value": "dyu",
+    "label": "Jula (dyu)"
+  },
+  {
+    "value": "kbp",
+    "label": "Kabiyè (kbp)"
+  },
+  {
+    "value": "kac",
+    "label": "Kachin (kac)"
+  },
+  {
+    "value": "ltg",
+    "label": "Latgalian (ltg)"
+  },
+  {
+    "value": "lua",
+    "label": "Luba-Lulua (lua)"
+  },
+  {
+    "value": "lus",
+    "label": "Lushai (lus)"
+  },
+  {
+    "value": "acm",
+    "label": "Mesopotamian Arabic (acm)"
+  },
+  {
+    "value": "min",
+    "label": "Minangkabau (min)"
+  },
+  {
+    "value": "ary",
+    "label": "Moroccan Arabic (ary)"
+  },
+  {
+    "value": "ars",
+    "label": "Najdi Arabic (ars)"
+  },
+  {
+    "value": "npi",
+    "label": "Nepali (npi)"
+  },
+  {
+    "value": "fuv",
+    "label": "Nigerian Fulfulde (fuv)"
+  },
+  {
+    "value": "apc",
+    "label": "North Levantine Arabic (apc)"
+  },
+  {
+    "value": "nso",
+    "label": "Northern Sotho (nso)"
+  },
+  {
+    "value": "ory",
+    "label": "Odia (ory)"
+  },
+  {
+    "value": "pag",
+    "label": "Pangasinan (pag)"
+  },
+  {
+    "value": "plt",
+    "label": "Plateau Malagasy (plt)"
+  },
+  {
+    "value": "sat",
+    "label": "Santali (sat)"
+  },
+  {
+    "value": "ckb",
+    "label": "Sorani Kurdish (ckb)"
+  },
+  {
+    "value": "ajp",
+    "label": "South Levantine Arabic (ajp)"
+  },
+  {
+    "value": "pbt",
+    "label": "Southern Pashto (pbt)"
+  },
+  {
+    "value": "dik",
+    "label": "Southwestern Dinka (dik)"
+  },
+  {
+    "value": "ss",
+    "label": "Swati (ss)"
+  },
+  {
+    "value": "acq",
+    "label": "Ta'izzi-Adeni Arabic (acq)"
+  },
+  {
+    "value": "taq",
+    "label": "Tamasheq (taq)"
+  },
+  {
+    "value": "als",
+    "label": "Tosk Albanian (als)"
+  },
+  {
+    "value": "ts",
+    "label": "Tsonga (ts)"
+  },
+  {
+    "value": "tum",
+    "label": "Tumbuka (tum)"
+  },
+  {
+    "value": "aeb",
+    "label": "Tunisian Arabic (aeb)"
+  },
+  {
+    "value": "umb",
+    "label": "Umbundu (umb)"
+  },
+  {
+    "value": "gaz",
+    "label": "West Central Oromo (gaz)"
+  },
+  {
+    "value": "wo",
+    "label": "Wolof (wo)"
+  },
+  {
+    "value": "dz",
+    "label": "不丹文 (dz)"
+  },
+  {
+    "value": "eo",
+    "label": "世界文 (eo)"
+  },
+  {
+    "value": "da",
+    "label": "丹麦文 (da)"
+  },
+  {
+    "value": "uk",
+    "label": "乌克兰文 (uk)"
+  },
+  {
+    "value": "uz",
+    "label": "乌兹别克文 (uz)"
+  },
+  {
+    "value": "ur",
+    "label": "乌尔都文 (ur)"
+  },
+  {
+    "value": "hy",
+    "label": "亚美尼亚文 (hy)"
+  },
+  {
+    "value": "tl",
+    "label": "他加祿語 (tl)"
+  },
+  {
+    "value": "ig",
+    "label": "伊布文 (ig)"
+  },
+  {
+    "value": "bg",
+    "label": "保加利亚文 (bg)"
+  },
+  {
+    "value": "sd",
+    "label": "信德语 (sd)"
+  },
+  {
+    "value": "lmo",
+    "label": "倫巴底語 (lmo)"
+  },
+  {
+    "value": "si",
+    "label": "僧伽罗文 (si)"
+  },
+  {
+    "value": "ks",
+    "label": "克什米尔文 (ks)"
+  },
+  {
+    "value": "hr",
+    "label": "克罗地亚文 (hr)"
+  },
+  {
+    "value": "crh",
+    "label": "克里米亞韃靼語 (crh)"
+  },
+  {
+    "value": "is",
+    "label": "冰岛文 (is)"
+  },
+  {
+    "value": "kg",
+    "label": "刚果语 (kg)"
+  },
+  {
+    "value": "bem",
+    "label": "别姆巴文 (bem)"
+  },
+  {
+    "value": "gl",
+    "label": "加利西亚文 (gl)"
+  },
+  {
+    "value": "ca",
+    "label": "加泰罗尼亚文 (ca)"
+  },
+  {
+    "value": "nus",
+    "label": "努埃尔文 (nus)"
+  },
+  {
+    "value": "hu",
+    "label": "匈牙利文 (hu)"
+  },
+  {
+    "value": "azb",
+    "label": "南阿塞拜疆語 (azb)"
+  },
+  {
+    "value": "af",
+    "label": "南非荷兰文 (af)"
+  },
+  {
+    "value": "bho",
+    "label": "博杰普尔语 (bho)"
+  },
+  {
+    "value": "kam",
+    "label": "卡姆巴文 (kam)"
+  },
+  {
+    "value": "kea",
+    "label": "卡布佛得鲁文 (kea)"
+  },
+  {
+    "value": "kab",
+    "label": "卡比尔文 (kab)"
+  },
+  {
+    "value": "kn",
+    "label": "卡纳达文 (kn)"
+  },
+  {
+    "value": "luo",
+    "label": "卢奥文 (luo)"
+  },
+  {
+    "value": "lg",
+    "label": "卢干达文 (lg)"
+  },
+  {
+    "value": "rw",
+    "label": "卢旺达文 (rw)"
+  },
+  {
+    "value": "lb",
+    "label": "卢森堡文 (lb)"
+  },
+  {
+    "value": "hi",
+    "label": "印地文 (hi)"
+  },
+  {
+    "value": "id",
+    "label": "印度尼西亚文 (id)"
+  },
+  {
+    "value": "gu",
+    "label": "古吉拉特文 (gu)"
+  },
+  {
+    "value": "ky",
+    "label": "吉尔吉斯文 (ky)"
+  },
+  {
+    "value": "ki",
+    "label": "吉库尤文 (ki)"
+  },
+  {
+    "value": "kk",
+    "label": "哈萨克文 (kk)"
+  },
+  {
+    "value": "tk",
+    "label": "土库曼语 (tk)"
+  },
+  {
+    "value": "tr",
+    "label": "土耳其文 (tr)"
+  },
+  {
+    "value": "arz",
+    "label": "埃及阿拉伯語 (arz)"
+  },
+  {
+    "value": "ee",
+    "label": "埃维文 (ee)"
+  },
+  {
+    "value": "rn",
+    "label": "基隆迪文 (rn)"
+  },
+  {
+    "value": "tg",
+    "label": "塔吉克语 (tg)"
+  },
+  {
+    "value": "tzm",
+    "label": "塔马齐格特文 (tzm)"
+  },
+  {
+    "value": "sr",
+    "label": "塞尔维亚文 (sr)"
+  },
+  {
+    "value": "st",
+    "label": "塞索托语 (st)"
+  },
+  {
+    "value": "tw",
+    "label": "契維語 (tw)"
+  },
+  {
+    "value": "oc",
+    "label": "奥克语 (oc)"
+  },
+  {
+    "value": "cy",
+    "label": "威尔士文 (cy)"
+  },
+  {
+    "value": "vec",
+    "label": "威尼斯語 (vec)"
+  },
+  {
+    "value": "bn",
+    "label": "孟加拉文 (bn)"
+  },
+  {
+    "value": "ceb",
+    "label": "宿霧語 (ceb)"
+  },
+  {
+    "value": "ba",
+    "label": "巴什基尔语 (ba)"
+  },
+  {
+    "value": "tpi",
+    "label": "巴布亚皮钦语 (tpi)"
+  },
+  {
+    "value": "eu",
+    "label": "巴斯克文 (eu)"
+  },
+  {
+    "value": "su",
+    "label": "巽他語 (su)"
+  },
+  {
+    "value": "bug",
+    "label": "布吉語 (bug)"
+  },
+  {
+    "value": "he",
+    "label": "希伯来文 (he)"
+  },
+  {
+    "value": "el",
+    "label": "希腊文 (el)"
+  },
+  {
+    "value": "pap",
+    "label": "帕皮阿门托语 (pap)"
+  },
+  {
+    "value": "ku",
+    "label": "庫爾德語 (ku)"
+  },
+  {
+    "value": "fur",
+    "label": "弗留利文 (fur)"
+  },
+  {
+    "value": "it",
+    "label": "意大利文 (it)"
+  },
+  {
+    "value": "lv",
+    "label": "拉脱维亚文 (lv)"
+  },
+  {
+    "value": "nb",
+    "label": "挪威博克马尔文 (nb)"
+  },
+  {
+    "value": "nn",
+    "label": "挪威尼诺斯克文 (nn)"
+  },
+  {
+    "value": "cs",
+    "label": "捷克文 (cs)"
+  },
+  {
+    "value": "shn",
+    "label": "掸语 (shn)"
+  },
+  {
+    "value": "ti",
+    "label": "提格里尼亚文 (ti)"
+  },
+  {
+    "value": "mag",
+    "label": "摩揭陀語 (mag)"
+  },
+  {
+    "value": "lij",
+    "label": "摩纳哥语 (lij)"
+  },
+  {
+    "value": "fj",
+    "label": "斐濟語 (fj)"
+  },
+  {
+    "value": "sk",
+    "label": "斯洛伐克文 (sk)"
+  },
+  {
+    "value": "sl",
+    "label": "斯洛文尼亚文 (sl)"
+  },
+  {
+    "value": "sw",
+    "label": "斯瓦希里文 (sw)"
+  },
+  {
+    "value": "pa",
+    "label": "旁遮普文 (pa)"
+  },
+  {
+    "value": "mni",
+    "label": "曼尼普尔语 (mni)"
+  },
+  {
+    "value": "ln",
+    "label": "林加拉文 (ln)"
+  },
+  {
+    "value": "li",
+    "label": "林堡语 (li)"
+  },
+  {
+    "value": "ka",
+    "label": "格鲁吉亚文 (ka)"
+  },
+  {
+    "value": "sg",
+    "label": "桑戈文 (sg)"
+  },
+  {
+    "value": "sa",
+    "label": "梵语 (sa)"
+  },
+  {
+    "value": "mi",
+    "label": "毛利语 (mi)"
+  },
+  {
+    "value": "fo",
+    "label": "法罗文 (fo)"
+  },
+  {
+    "value": "pl",
+    "label": "波兰文 (pl)"
+  },
+  {
+    "value": "bs",
+    "label": "波斯尼亚文 (bs)"
+  },
+  {
+    "value": "fa",
+    "label": "波斯文 (fa)"
+  },
+  {
+    "value": "te",
+    "label": "泰卢固文 (te)"
+  },
+  {
+    "value": "th",
+    "label": "泰文 (th)"
+  },
+  {
+    "value": "ta",
+    "label": "泰米尔文 (ta)"
+  },
+  {
+    "value": "ht",
+    "label": "海地克里奧爾語 (ht)"
+  },
+  {
+    "value": "ga",
+    "label": "爱尔兰文 (ga)"
+  },
+  {
+    "value": "et",
+    "label": "爱沙尼亚文 (et)"
+  },
+  {
+    "value": "bm",
+    "label": "班巴拉文 (bm)"
+  },
+  {
+    "value": "sv",
+    "label": "瑞典文 (sv)"
+  },
+  {
+    "value": "war",
+    "label": "瓦瑞瓦瑞語 (war)"
+  },
+  {
+    "value": "be",
+    "label": "白俄罗斯文 (be)"
+  },
+  {
+    "value": "zu",
+    "label": "祖鲁文 (zu)"
+  },
+  {
+    "value": "xh",
+    "label": "科萨语 (xh)"
+  },
+  {
+    "value": "lt",
+    "label": "立陶宛文 (lt)"
+  },
+  {
+    "value": "yue",
+    "label": "粤语 (yue)"
+  },
+  {
+    "value": "so",
+    "label": "索马里文 (so)"
+  },
+  {
+    "value": "yo",
+    "label": "约鲁巴文 (yo)"
+  },
+  {
+    "value": "sn",
+    "label": "绍纳文 (sn)"
+  },
+  {
+    "value": "ug",
+    "label": "维吾尔文 (ug)"
+  },
+  {
+    "value": "my",
+    "label": "缅甸文 (my)"
+  },
+  {
+    "value": "ro",
+    "label": "罗马尼亚文 (ro)"
+  },
+  {
+    "value": "lo",
+    "label": "老挝文 (lo)"
+  },
+  {
+    "value": "fi",
+    "label": "芬兰文 (fi)"
+  },
+  {
+    "value": "gd",
+    "label": "苏格兰盖尔文 (gd)"
+  },
+  {
+    "value": "tn",
+    "label": "茨瓦纳语 (tn)"
+  },
+  {
+    "value": "nl",
+    "label": "荷兰文 (nl)"
+  },
+  {
+    "value": "mos",
+    "label": "莫西语 (mos)"
+  },
+  {
+    "value": "mn",
+    "label": "蒙古文 (mn)"
+  },
+  {
+    "value": "sc",
+    "label": "薩丁尼亞語 (sc)"
+  },
+  {
+    "value": "sm",
+    "label": "薩摩亞語 (sm)"
+  },
+  {
+    "value": "bo",
+    "label": "藏文 (bo)"
+  },
+  {
+    "value": "scn",
+    "label": "西西里语 (scn)"
+  },
+  {
+    "value": "szl",
+    "label": "西里西亞語 (szl)"
+  },
+  {
+    "value": "ha",
+    "label": "豪萨文 (ha)"
+  },
+  {
+    "value": "vi",
+    "label": "越南文 (vi)"
+  },
+  {
+    "value": "mai",
+    "label": "迈蒂利语 (mai)"
+  },
+  {
+    "value": "kmb",
+    "label": "金邦杜语 (kmb)"
+  },
+  {
+    "value": "az",
+    "label": "阿塞拜疆文 (az)"
+  },
+  {
+    "value": "am",
+    "label": "阿姆哈拉文 (am)"
+  },
+  {
+    "value": "ast",
+    "label": "阿斯图里亚思特文 (ast)"
+  },
+  {
+    "value": "awa",
+    "label": "阿瓦德语 (awa)"
+  },
+  {
+    "value": "ak",
+    "label": "阿肯文 (ak)"
+  },
+  {
+    "value": "as",
+    "label": "阿萨姆文 (as)"
+  },
+  {
+    "value": "tt",
+    "label": "鞑靼语 (tt)"
+  },
+  {
+    "value": "mk",
+    "label": "马其顿文 (mk)"
+  },
+  {
+    "value": "mr",
+    "label": "马拉地文 (mr)"
+  },
+  {
+    "value": "ml",
+    "label": "马拉雅拉姆文 (ml)"
+  },
+  {
+    "value": "ms",
+    "label": "马来文 (ms)"
+  },
+  {
+    "value": "mt",
+    "label": "马耳他文 (mt)"
+  },
+  {
+    "value": "km",
+    "label": "高棉文 (km)"
+  },
+  {
+    "value": "ny",
+    "label": "齐切瓦语 (ny)"
+  }
+]
